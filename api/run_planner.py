@@ -12,52 +12,51 @@ Writes  results/runs/<system>_<split>.tsv            the run: top 100 by BM25 in
 
 Development: --sample N runs N train claims that are neither base claims of the targeted set nor prompt examples,
 writes to results/dev/ instead, prints a short summary and adds it to results/prompt_dev_log.tsv (committed: the
-history of the prompt). The eligible claims are shuffled once (seed 20261015, api/dev_sample.py); --part a takes
-the first N, --part b the next N, so the two never overlap: tune on a, check the final prompt once on b. The
-prompt is developed only this way: never on the targeted set or on test.
+history of the prompt). The eligible claims are shuffled once (seed 20261015, api/dev_sample.py); --part a, b, c
+take the first, next and third N, so they never overlap. The prompt is developed only this way: never on the
+targeted set or on test.
 
-Run from the project folder (Ollama running; the engine built with CMake):
-    venv\\Scripts\\python.exe api/run_planner.py --split train --sample 30
-    venv\\Scripts\\python.exe api/run_planner.py --split train
-    venv\\Scripts\\python.exe api/run_planner.py --system E2 --split train --sample 30 --part a
+    venv\\Scripts\\python.exe api/run_planner.py --system E2 --split targeted --model gpt-6-luna
+    venv\\Scripts\\python.exe api/run_planner.py --system E2 --split train --sample 30 --part a --model gpt-6-luna
 """
 import argparse
-import collections
 import datetime
 import json
 import os
 import statistics
+import sys
 
-from baseline_pyserini import ROOT, corpus_sha256, file_sha256
+import engine
+from common import K, K1, B, RESULTS, ROOT, corpus_sha256, file_sha256, git_state, load_queries, queries_path, \
+    write_json
 from dev_sample import SAMPLE_SEED, dev_sample
-from planner import (DEFAULT_MAX_COST, EXAMPLE_CLAIMS, LLM, MAX_RELAX_ROUNDS, MAX_RETRIES, MAX_TOKENS, MODELS, RELAX_MESSAGE, SEED,
-                     SYSTEM_PROMPT, TEMPERATURE, DEV_SPEND_LIMIT, TOTAL_SPEND_LIMIT, base_messages, plan, prompt_sha256,
-                     relax)
-from run_baselines import BOOLEAN_CLI, K, git_commit, git_dirty, load_queries, queries_path, run_boolean
+from llm import DEFAULT_MAX_COST, DEV_SPEND_LIMIT, LLM, MODELS, TOTAL_SPEND_LIMIT
+from planner import (EXAMPLE_CLAIMS, MAX_RELAX_ROUNDS, MAX_RETRIES, RELAX_MESSAGE, SYSTEM_PROMPT, base_messages, plan,
+                     prompt_sha256, relax)
 
-def dev_summary(out_path, sizes_path, qids, retried, split):
-    """Prints how the run did on the sampled train claims: failures, empty sets, set sizes, relevant documents found.
-    qids: the requests of the run; retried: how many of them needed a parse retry."""
-    relevant = collections.defaultdict(set)
-    with open(os.path.join(ROOT, 'data', f'scifact_qrels_{split}.tsv'), encoding='utf-8') as f:
-        for line in f:
-            qid, doc, rel = line.rstrip('\r\n').split('\t')
-            if int(rel) > 0:
-                relevant[qid].add(doc)
-    with open(sizes_path, encoding='utf-8') as f:
-        sizes = {line.split('\t')[0]: int(line.split('\t')[1]) for line in f if line.strip()}
-    ranked = collections.defaultdict(list)
-    with open(out_path, encoding='utf-8') as f:
-        for line in f:
-            qid, _, doc, _ = line.rstrip('\r\n').split('\t')
-            ranked[qid].append(doc)
-    n = len(qids)
+
+def read_ranked(path):
+    """{query_id: [doc ids in rank order]} of a run file."""
+    ranked = {}
+    for qid, _, doc in engine.read_rows(path, 3):
+        ranked.setdefault(qid, []).append(doc)
+    return ranked
+
+
+def dev_summary(out_path, qids, retried):
+    """Prints how a development run did: failures, empty sets, set sizes, relevant documents found."""
+    sys.path.insert(0, ROOT)
+    from harness.data import load_qrels
+    relevant = {q: {d for d, rel in docs.items() if rel > 0} for q, docs in load_qrels('train').items()}
+    sizes = {qid: int(size) for qid, size in engine.read_rows(os.path.splitext(out_path)[0] + '_sizes.tsv', 2)}
+    ranked = read_ranked(out_path)
     non_empty = [s for s in sizes.values() if s > 0]
+    n = len(qids)
     summary = {'n': n, 'failed': n - len(sizes), 'retried': retried,
                'empty': sum(1 for s in sizes.values() if s == 0),
                'median_size': statistics.median(non_empty) if non_empty else 0,
-               'relevant_top10': sum(1 for q in qids if relevant[q] & set(ranked[q][:10])),
-               'relevant_top100': sum(1 for q in qids if relevant[q] & set(ranked[q]))}
+               'relevant_top10': sum(1 for q in qids if relevant.get(q, set()) & set(ranked.get(q, [])[:10])),
+               'relevant_top100': sum(1 for q in qids if relevant.get(q, set()) & set(ranked.get(q, [])))}
     print(f'\n{n} requests: {summary["failed"]} failed after retries ({summary["retried"]} needed a retry), '
           f'{summary["empty"]} empty sets.')
     if non_empty:
@@ -67,19 +66,17 @@ def dev_summary(out_path, sizes_path, qids, retried, split):
     return summary
 
 
-def log_dev(summary, args, note):
+def log_dev(summary, args):
     """One line per development run in results/prompt_dev_log.tsv."""
-    path = os.path.join(ROOT, 'results', 'prompt_dev_log.tsv')
+    path = os.path.join(RESULTS, 'prompt_dev_log.tsv')
     columns = ['time', 'system', 'model', 'prompt_sha256', 'part', 'n', 'failed', 'retried', 'empty', 'median_size',
                'relevant_top10', 'relevant_top100', 'note']
+    row = {'time': datetime.datetime.now().isoformat(timespec='seconds'), 'system': args.system, 'model': args.model,
+           'prompt_sha256': prompt_sha256()[:16], 'part': args.part, 'note': args.note or '', **summary}
     new = not os.path.isfile(path)
     with open(path, 'a', encoding='utf-8', newline='\n') as f:
         if new:
             f.write('\t'.join(columns) + '\n')
-        row = {'time': datetime.datetime.now().isoformat(timespec='seconds'), 'system': args.system,
-               'model': args.model,
-               'prompt_sha256': prompt_sha256()[:16], 'part': args.part,
-               'note': note or '', **summary}
         f.write('\t'.join(str(row[c]) for c in columns) + '\n')
 
 
@@ -98,28 +95,27 @@ def main():
     if args.sample and args.split != 'train':
         raise SystemExit('--sample is for development, on train only.')
 
-    commit, dirty = git_commit(), git_dirty()
-    if dirty:
-        print('WARNING: uncommitted changes to tracked files; the run will not match its git commit exactly.')
-    queries = load_queries(args.split, None)
-    out_dir = os.path.join(ROOT, 'results', 'dev' if args.sample else 'runs')
+    commit, dirty = git_state()
+    queries = load_queries(args.split)
     if args.sample:
         queries = dev_sample(queries, args.sample, 'abc'.index(args.part) * args.sample)
         inside = sorted(set(EXAMPLE_CLAIMS) & {q[0] for q in queries})
         if inside:
             raise SystemExit(f'prompt examples {inside} are inside this development part; pick examples elsewhere')
+    out_dir = os.path.join(RESULTS, 'dev' if args.sample else 'runs')
     os.makedirs(out_dir, exist_ok=True)
     # Development runs of another model get its alias in the name, so they do not overwrite the default model's.
     other = args.sample and args.model != ap.get_default('model')
     name = f'{args.system}-{args.model}_{args.split}' if other else f'{args.system}_{args.split}'
     out_path = os.path.join(out_dir, f'{name}.tsv')
 
-    llm = LLM(args.model, args.max_cost, DEV_SPEND_LIMIT if args.sample else TOTAL_SPEND_LIMIT)
+    llm = LLM(args.model, prompt_sha256(), len(base_messages()), args.max_cost,
+              DEV_SPEND_LIMIT if args.sample else TOTAL_SPEND_LIMIT)
     print(f'{args.system}: {len(queries)} requests, model {args.model} ({MODELS[args.model]["description"]})')
-    e1, conversations = plan([(qid, text) for qid, text, _ in queries], llm, BOOLEAN_CLI)
+    e1, conversations = plan([(qid, text) for qid, text, _ in queries], llm)
     retried = sum(1 for r in e1.values() if len(r['attempts']) > 1)
     if args.system == 'E2':
-        plans = relax(e1, conversations, llm, BOOLEAN_CLI)
+        plans = relax(e1, conversations, llm)
         records = {qid: {'e1_attempts': e1[qid]['attempts'], **plans[qid]} for qid in plans}
         relaxed = [qid for qid in plans if plans[qid]['rounds']]
         recovered = [qid for qid in relaxed if (plans[qid]['rounds'][-1]['size'] or 0) > 0]
@@ -130,30 +126,27 @@ def main():
               f'{relax_info["n_rejected_rounds"]} relaxed queries rejected for dropping an exclusion.')
     else:
         plans, records, relax_info = e1, e1, {}
-    settings = run_boolean([(qid, plans[qid]['query']) for qid, _, _ in queries], out_path, args.split, args.system)
+    settings = engine.run_system([(qid, plans[qid]['query']) for qid, _, _ in queries], out_path, args.split,
+                                 args.system)
 
     with open(os.path.join(out_dir, f'{name}_plans.jsonl'), 'w', encoding='utf-8') as f:
         for qid, text, _ in queries:
             f.write(json.dumps({'query_id': qid, 'request': text, **records[qid]}, ensure_ascii=False) + '\n')
-    meta = {'system': args.system, 'split': args.split, 'n_queries': len(queries), 'sample': args.sample,
-            'sample_seed': SAMPLE_SEED if args.sample else None, 'k': K, 'corpus': 'data/scifact.tsv',
-            'corpus_sha256': corpus_sha256(), 'queries_sha256': file_sha256(queries_path(args.split)),
-            'model_alias': args.model, 'model': MODELS[args.model]['model'],
-            'model_version': MODELS[args.model]['version'], 'model_description': MODELS[args.model]['description'],
-            'request_settings': llm.request_settings(), 'max_retries': MAX_RETRIES,
-            'prompt_sha256': prompt_sha256(), 'system_prompt': base_messages()[0]['content'], 'example_claims': EXAMPLE_CLAIMS,
-            'model_calls': llm.calls, 'cache_hits': llm.cache_hits, 'cost_usd': round(llm.cost, 4),
-            'new_prompt_tokens': llm.prompt_tokens, 'new_completion_tokens': llm.completion_tokens, 'k1': 1.2, 'b': 0.75, **relax_info, **settings,
-            'git_commit': commit, 'git_dirty': dirty, 'run_at': datetime.datetime.now().isoformat(timespec='seconds')}
-    with open(os.path.join(out_dir, f'{name}.json'), 'w', encoding='utf-8') as f:
-        json.dump(meta, f, indent=1)
-    print(f'{args.system} on {args.split}: {len(queries)} requests -> {out_path} '
-          f'({llm.calls} model calls, {llm.cache_hits} from the cache'
-          + (f', about ${llm.cost:.3f}' if 'price' in MODELS[args.model] else '') + ')')
+    config = MODELS[args.model]
+    write_json(os.path.join(out_dir, f'{name}.json'), {
+        'system': args.system, 'split': args.split, 'n_queries': len(queries), 'sample': args.sample,
+        'sample_seed': SAMPLE_SEED if args.sample else None, 'k': K, 'corpus': 'data/scifact.tsv',
+        'corpus_sha256': corpus_sha256(), 'queries_sha256': file_sha256(queries_path(args.split)),
+        'model_alias': args.model, 'model': config['model'], 'model_version': config['version'],
+        'model_description': config['description'], 'request_settings': llm.settings, 'max_retries': MAX_RETRIES,
+        'prompt_sha256': prompt_sha256(), 'system_prompt': SYSTEM_PROMPT, 'example_claims': EXAMPLE_CLAIMS,
+        'model_calls': llm.calls, 'cache_hits': llm.cache_hits, 'cost_usd': round(llm.cost, 4),
+        'new_prompt_tokens': llm.prompt_tokens, 'new_completion_tokens': llm.completion_tokens, 'k1': K1, 'b': B,
+        **relax_info, **settings,
+        'git_commit': commit, 'git_dirty': dirty, 'run_at': datetime.datetime.now().isoformat(timespec='seconds')})
+    print(f'{args.system} on {args.split}: {len(queries)} requests -> {out_path} ({llm.summary()})')
     if args.sample:
-        summary = dev_summary(out_path, os.path.splitext(out_path)[0] + '_sizes.tsv', [q[0] for q in queries],
-                              retried, args.split)
-        log_dev(summary, args, args.note)
+        log_dev(dev_summary(out_path, [q[0] for q in queries], retried), args)
 
 
 if __name__ == '__main__':

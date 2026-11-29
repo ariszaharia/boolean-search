@@ -51,7 +51,15 @@ Everything below is built. Run Python from the project folder with `venv\Scripts
 |---|---|
 | `api/prep_scifact.py`, `api/prep_qrels.py`, `api/prep_queries.py` | Download SciFact and write `data/scifact.tsv`, the qrels and the query files |
 | `api/greek.py` | Greek letters written as names, in the corpus and in queries (decision D7) |
-| `api/baseline_pyserini.py`, `api/compare_runs.py` | The engine check against Pyserini (section 5); `baseline_pyserini.py` also holds shared paths and the tokenizer |
+| `api/baseline_pyserini.py`, `api/compare_runs.py` | The engine check against Pyserini (section 5) |
+
+**Shared code (every script below builds on these three)**
+
+| Path | What it is |
+|---|---|
+| `api/common.py` | Paths, the tokenizer (`words_of`), loading queries and documents, fingerprints and git state for run records, the Lucene index for B1 |
+| `api/engine.py` | The one place that runs the C++ engine from Python: a system's run files (`run_system`), or results read back (`run`), plus the parse check, set sizes and full sets built on it |
+| `api/llm.py` | The models (entries, version pinning), the cached client (`LLM`) and the spending limits |
 | `results/pyserini_thresholds.md` | Pre-registration of the engine check, with its results |
 
 **The engine (`cpp/`, built with CMake, see the top of `cpp/CMakeLists.txt`)**
@@ -69,7 +77,7 @@ Everything below is built. Run Python from the project folder with `venv\Scripts
 | Path | What it is |
 |---|---|
 | `api/run_baselines.py` | B1, B2, B3, E0 and the B1-lit check |
-| `api/planner.py` | The planner: model entries, the cache, cost limits, the prompt, E1 (`plan`) and E2 (`relax`) |
+| `api/planner.py` | The planner: the prompt, E1 (`plan`) and E2 (`relax`) |
 | `api/run_planner.py` | Runs E1 or E2 on a split (or a development sample) and writes the run files |
 | `api/run_e3.py` | E3: E1's queries ranked by SSR |
 | `api/agent.py`, `api/run_agent.py` | E4, the search agent (section 9.7) |
@@ -420,8 +428,8 @@ The part that turns a natural-language request into a Boolean query for the engi
 - **Retries:** if the engine rejects the query (`ParseError`), the message is sent back, at most twice. A query
   that never parses is a failed query, logged separately, never confused with an empty result.
 - **Caching and logging:** every call is saved in `results/llm_cache/<model>.jsonl` with its tokens and cost.
-  Reruns cost nothing and give exactly the same queries. `planner.py` also stops a run before it overspends: a cap
-  per run and a cap on everything ever logged.
+  Reruns cost nothing and give exactly the same queries. The client (`api/llm.py`) also stops a run before it
+  overspends: a cap per run and a cap on everything ever logged.
 
 ### 9.2 The relaxation loop (E2)
 A strict Boolean query often matches nothing (on test: 158 of 300). E2 then continues the same conversation: the

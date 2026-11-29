@@ -8,7 +8,7 @@ are shuffled once (seed 20261015), always in the same way, so a sample is the sa
 import os
 import random
 
-from baseline_pyserini import ROOT
+from common import ROOT
 
 SAMPLE_SEED = 20261015
 # Claims kept out of the development pool before it is shuffled: the examples of the first prompt (9309c3d). Fixed,

@@ -37,9 +37,9 @@ import sys
 import time
 from importlib.metadata import version
 
-from baseline_pyserini import ROOT, WORK, corpus_sha256, file_sha256
+from common import (ROOT, WORK, corpus_sha256, file_sha256, git_state, load_documents, load_queries, queries_path,
+                    write_json)
 from dev_sample import SAMPLE_SEED, dev_sample
-from run_baselines import git_commit, git_dirty, load_corpus, load_queries, queries_path
 
 sys.path.insert(0, ROOT)   # so that "harness" can be imported when this file is run directly
 from harness.run_io import read_run, run_name   # noqa: E402
@@ -178,9 +178,7 @@ def main():
     if args.sample and args.split != 'train':
         sys.exit('--sample is for development, on train only.')
 
-    commit, dirty = git_commit(), git_dirty()
-    if dirty:
-        print('WARNING: uncommitted changes to tracked files; the run will not match its git commit exactly.')
+    commit, dirty = git_state()
     setting = RERANKERS[args.reranker]
     if args.split != 'train' and not setting['fixed_in_hypotheses']:
         sys.exit(f'{args.reranker} is not fixed in hypotheses.md, so it may only rerank train runs (development). '
@@ -192,7 +190,7 @@ def main():
     out_path = os.path.join(out_dir, f'{name}_{args.split}.tsv')
 
     run = read_run(args.run)
-    queries = load_queries(args.split, None)
+    queries = load_queries(args.split)
     requests = {qid: text for qid, text, _ in queries}
     unknown = sorted(set(run) - set(requests))
     if unknown:
@@ -200,8 +198,7 @@ def main():
     if args.sample:
         sample = {qid for qid, _, _ in dev_sample(queries, args.sample)}
         run = {qid: items for qid, items in run.items() if qid in sample}
-    ids, texts = load_corpus()
-    documents = dict(zip(ids, texts))
+    documents = load_documents()
 
     reranker = CrossEncoder(setting)
     cache = Cache(args.reranker, setting, reranker.device)
@@ -241,8 +238,7 @@ def main():
             'queries_sha256': file_sha256(queries_path(args.split)),
             'transformers_version': version('transformers'), 'torch_version': version('torch'),
             'git_commit': commit, 'git_dirty': dirty, 'run_at': datetime.datetime.now().isoformat(timespec='seconds')}
-    with open(os.path.splitext(out_path)[0] + '.json', 'w', encoding='utf-8') as f:
-        json.dump(meta, f, indent=1)
+    write_json(os.path.splitext(out_path)[0] + '.json', meta)
     print(f'{name} on {args.split}: {len(reranked)} queries, {n_pairs} pairs ({hits} from the cache) -> {out_path}')
     print(f'Score it with:  venv\\Scripts\\python.exe -m harness.evaluate --run {out_path} --split {args.split}')
 

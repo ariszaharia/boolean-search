@@ -1,0 +1,202 @@
+"""
+The language models: which ones exist, how each is pinned, and a client that caches every call and stops before
+spending too much.
+
+  - Every model is reached through the OpenAI-style chat API (the openai package): OpenAI itself, Google's
+    OpenAI-compatible endpoint, and Ollama on this laptop.
+  - Every call is cached in results/llm_cache/<alias>.jsonl, one JSON object per line: the key, the messages after
+    the shared prompt, the answer, token counts, cost and time. The cache is also the log of every call and of the
+    money spent; rerunning with the same settings costs nothing and gives the same answers.
+  - Before any call the model is checked against its pinned version (free requests): the Ollama digest, Google's
+    version string, or OpenAI's id with its creation time (OpenAI lists no dated snapshot for GPT-6 models).
+"""
+import datetime
+import hashlib
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+
+from openai import OpenAI, RateLimitError
+
+from common import ROOT
+
+MODELS = {
+    'qwen2.5-7b': {'model': 'qwen2.5:7b', 'base_url': 'http://localhost:11434/v1', 'api_key_env': None,
+                   'version': '845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e',
+                   'description': 'Qwen2.5-7B-Instruct, Q4_K_M, local through Ollama'},
+    # Free tier. The endpoint rejects seed; 'none' reasoning is rejected, so the lowest level is pinned explicitly
+    # (tested 2026-11-11). min_interval: seconds between calls (free-tier requests per minute).
+    'gemini-3.5-flash-lite': {'model': 'gemini-3.5-flash-lite',
+                              'base_url': 'https://generativelanguage.googleapis.com/v1beta/openai/',
+                              'api_key_env': 'GEMINI_API_KEY', 'version': '3.5-flash-lite-07-2026',
+                              'params': {'reasoning_effort': 'minimal'}, 'seed': False, 'min_interval': 7,
+                              'description': 'Gemini 3.5 Flash-Lite, reasoning effort minimal, Gemini API free tier'},
+    # Paid (OpenAI). price: dollars per million (input, output) tokens, for the spending limits and the run record;
+    # output includes hidden reasoning tokens. GPT-6 models accept temperature only with reasoning effort none.
+    'gpt-6-sol': {'model': 'gpt-6-sol', 'base_url': 'https://api.openai.com/v1', 'api_key_env': 'OPENAI_API_KEY',
+                  'version': 'gpt-6-sol created 1789405937', 'params': {'reasoning_effort': 'none'},
+                  'price': (2.0, 10.0), 'max_tokens_param': 'max_completion_tokens',
+                  'description': 'OpenAI GPT-6 Sol, reasoning effort none, temperature 0'},
+    # The small, cheap model of the same family (third-party price listings, 2026-11-14: 20x below Sol).
+    'gpt-6-luna': {'model': 'gpt-6-luna', 'base_url': 'https://api.openai.com/v1', 'api_key_env': 'OPENAI_API_KEY',
+                   'version': 'gpt-6-luna created 1789406102', 'params': {'reasoning_effort': 'none'},
+                   'price': (0.10, 0.50), 'max_tokens_param': 'max_completion_tokens',
+                   'description': 'OpenAI GPT-6 Luna, reasoning effort none, temperature 0'},
+}
+TEMPERATURE = 0
+SEED = 1
+MAX_TOKENS = 200            # the planner's answer limit; the agent and the leakage probe pass their own
+CACHE_DIR = os.path.join(ROOT, 'results', 'llm_cache')
+
+# Spending (Aris's prepaid credit: $5). A run stops before a call once it has spent max_cost (default
+# DEFAULT_MAX_COST), or once everything ever logged reaches its limit: DEV_SPEND_LIMIT for development runs (so
+# the rest stays for the confirmatory runs), TOTAL_SPEND_LIMIT otherwise.
+DEFAULT_MAX_COST = 1.0
+DEV_SPEND_LIMIT = 1.80
+TOTAL_SPEND_LIMIT = 4.90
+RATE_LIMIT_WAITS = [30, 60, 120]   # seconds to wait after each 429 before giving up (a daily limit does not clear)
+
+
+def request_settings(alias, max_tokens=None):
+    """What is sent with every call besides the messages; also part of the cache key."""
+    config = MODELS[alias]
+    settings = {'temperature': TEMPERATURE,
+                config.get('max_tokens_param', 'max_tokens'): max_tokens or MAX_TOKENS}
+    if config.get('seed', True):
+        settings['seed'] = SEED
+    settings.update(config.get('params', {}))
+    return settings
+
+
+def get_json(url, headers=None):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers or {})) as r:
+        return json.load(r)
+
+
+def check_version(alias):
+    """Stops if the model behind the alias is not the pinned version."""
+    config = MODELS[alias]
+    url = config['base_url']
+    if url.startswith('https://api.openai.com/'):
+        key = os.environ[config['api_key_env']]
+        try:
+            info = get_json('https://api.openai.com/v1/models/' + config['model'], {'Authorization': 'Bearer ' + key})
+        except urllib.error.HTTPError as e:
+            raise SystemExit(f'{config["model"]}: OpenAI does not list this model id (HTTP {e.code}).')
+        found = f'{info["id"]} created {info["created"]}'
+    elif url.startswith('https://generativelanguage.googleapis.com/'):
+        info = get_json('https://generativelanguage.googleapis.com/v1beta/models/' + config['model'],
+                        {'x-goog-api-key': os.environ[config['api_key_env']]})
+        found = info.get('version')
+    elif 'localhost:11434' in url:
+        tags = get_json('http://localhost:11434/api/tags')
+        found = {m['name']: m['digest'] for m in tags['models']}.get(config['model'])
+    else:
+        return
+    if found != config['version']:
+        raise SystemExit(f'{config["model"]}: the provider reports "{found}", not the pinned "{config["version"]}". '
+                         f'Do not run with another model; pin the new one first.')
+
+
+def logged_spending():
+    """Dollars of every call ever logged, over all cache files."""
+    total = 0.0
+    for name in os.listdir(CACHE_DIR) if os.path.isdir(CACHE_DIR) else []:
+        with open(os.path.join(CACHE_DIR, name), encoding='utf-8') as f:
+            total += sum(json.loads(line).get('cost_usd') or 0 for line in f if line.strip())
+    return total
+
+
+class LLM:
+    """Chat completions with a cache. chat() returns the answer text; calls and cache_hits count what happened,
+    cost, prompt_tokens and completion_tokens what the new calls used.
+
+    prompt_hash and prompt_len describe the caller's shared prompt (its fingerprint, and how many messages of every
+    conversation it is): the log keeps only the messages after it."""
+
+    def __init__(self, alias, prompt_hash, prompt_len, max_cost=None, spend_limit=TOTAL_SPEND_LIMIT, max_tokens=None):
+        self.alias, self.config = alias, MODELS[alias]
+        self.prompt_hash, self.prompt_len = prompt_hash, prompt_len
+        self.settings = request_settings(alias, max_tokens)
+        self.max_cost = max_cost if max_cost is not None else DEFAULT_MAX_COST
+        self.spend_limit = spend_limit
+        self.spent_before = logged_spending()
+        self.calls = self.cache_hits = 0
+        self.cost, self.prompt_tokens, self.completion_tokens = 0.0, 0, 0
+        self.last_call = 0.0
+        check_version(alias)
+        key = os.environ[self.config['api_key_env']] if self.config['api_key_env'] else 'ollama'
+        self.client = OpenAI(base_url=self.config['base_url'], api_key=key)
+        os.makedirs(CACHE_DIR, exist_ok=True)
+        self.cache_path = os.path.join(CACHE_DIR, f'{alias}.jsonl')
+        self.cache = {}
+        if os.path.isfile(self.cache_path):
+            with open(self.cache_path, encoding='utf-8') as f:
+                for line in f:
+                    entry = json.loads(line)
+                    self.cache[entry['key']] = entry['answer']
+
+    def key(self, messages):
+        call = {'model': self.config['model'], 'version': self.config['version'], **self.settings,
+                'messages': messages}
+        return hashlib.sha256(json.dumps(call, sort_keys=True).encode('utf-8')).hexdigest()
+
+    def chat(self, messages):
+        key = self.key(messages)
+        if key in self.cache:
+            self.cache_hits += 1
+            return self.cache[key]
+        r = self.call(messages)
+        answer = r.choices[0].message.content or ''
+        self.calls += 1
+        entry = {'key': key, 'model': self.config['model'], 'version': self.config['version'],
+                 'prompt_sha256': self.prompt_hash, 'messages_after_prompt': messages[self.prompt_len:],
+                 'answer': answer,
+                 'prompt_tokens': r.usage.prompt_tokens if r.usage else None,
+                 'completion_tokens': r.usage.completion_tokens if r.usage else None,
+                 'time': datetime.datetime.now().isoformat(timespec='seconds')}
+        if 'price' in self.config and r.usage:
+            details = getattr(r.usage, 'completion_tokens_details', None)
+            entry['reasoning_tokens'] = getattr(details, 'reasoning_tokens', None)
+            entry['served_model'] = getattr(r, 'model', None)
+            price_in, price_out = self.config['price']
+            entry['cost_usd'] = (r.usage.prompt_tokens * price_in + r.usage.completion_tokens * price_out) / 1e6
+            self.cost += entry['cost_usd']
+            self.prompt_tokens += r.usage.prompt_tokens
+            self.completion_tokens += r.usage.completion_tokens
+        with open(self.cache_path, 'a', encoding='utf-8') as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + '\n')
+        self.cache[key] = answer
+        return answer
+
+    def call(self, messages):
+        """One API call, after the spending checks, spaced by min_interval; a 429 (too many requests) is waited out
+        RATE_LIMIT_WAITS times, then the run stops. Every finished call is already cached, so a rerun continues."""
+        if 'price' in self.config:
+            if self.cost >= self.max_cost:
+                raise SystemExit(f'Cost cap reached: about ${self.cost:.3f} spent in this run ({self.calls} calls, '
+                                 f'cap ${self.max_cost:.2f}). The calls are cached; rerun with a higher --max-cost.')
+            if self.spent_before + self.cost >= self.spend_limit:
+                raise SystemExit(f'Spending limit reached: about ${self.spent_before + self.cost:.3f} logged in total '
+                                 f'(limit ${self.spend_limit:.2f}). Stopped before the next call; the calls are cached.')
+        for wait in RATE_LIMIT_WAITS + [None]:
+            pause = self.config.get('min_interval', 0) - (time.monotonic() - self.last_call)
+            if pause > 0:
+                time.sleep(pause)
+            try:
+                self.last_call = time.monotonic()
+                return self.client.chat.completions.create(model=self.config['model'], messages=messages,
+                                                           **self.settings)
+            except RateLimitError as e:
+                if wait is None:
+                    raise SystemExit(f'Rate limit still reached after {len(RATE_LIMIT_WAITS)} waits ({e}). Probably '
+                                     f'the daily limit: rerun later; the {self.calls} calls made so far are cached.')
+                print(f'  rate limit (429), waiting {wait} s')
+                time.sleep(wait)
+
+    def summary(self):
+        """How the run used the model, for the printout."""
+        text = f'{self.calls} model calls, {self.cache_hits} from the cache'
+        return text + (f', about ${self.cost:.3f}' if 'price' in self.config else '')

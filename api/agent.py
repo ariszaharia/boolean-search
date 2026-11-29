@@ -24,11 +24,10 @@ Adapted to SciFact (a claim has 1 or 2 relevant abstracts, not dozens; abstracts
 """
 import hashlib
 import json
-import os
 import re
-import subprocess
 
-from baseline_pyserini import CORPUS, WORK
+import engine
+from common import load_documents
 
 SHOW_N = 5          # development v1 (2026-11-24): 3
 SNIPPET_WORDS = 60
@@ -69,46 +68,6 @@ Answer every step with exactly one JSON object and nothing else:
 
 def prompt_sha256():
     return hashlib.sha256(AGENT_PROMPT.encode('utf-8')).hexdigest()
-
-
-def load_docs():
-    docs = {}
-    with open(CORPUS, encoding='utf-8') as f:
-        for line in f:
-            doc_id, text = line.rstrip('\n').split('\t', 1)
-            docs[doc_id] = text
-    return docs
-
-
-def run_queries(pairs, boolean_cli):
-    """{key: (ranked doc ids (top ENGINE_K), set size, error or None)} for [(key, query)], in one engine call."""
-    if not pairs:
-        return {}
-    os.makedirs(WORK, exist_ok=True)
-    paths = {name: os.path.join(WORK, f'agent_{name}.tsv') for name in ('queries', 'run', 'sizes', 'failures')}
-    with open(paths['queries'], 'w', encoding='utf-8') as f:
-        for key, query in pairs:
-            f.write(f'{key}\t{" ".join(query.split())}\n')
-    subprocess.run([boolean_cli, CORPUS, paths['queries'], paths['run'], paths['sizes'], paths['failures'],
-                    str(ENGINE_K), RANKING], check=True, capture_output=True)
-    out = {key: ([], 0, None) for key, _ in pairs}
-    with open(paths['run'], encoding='utf-8') as f:
-        ranked = {}
-        for line in f:
-            if line.strip():
-                key, rank, doc, _ = line.rstrip('\n').split('\t')
-                ranked.setdefault(key, []).append((int(rank), doc))
-    with open(paths['sizes'], encoding='utf-8') as f:
-        for line in f:
-            if line.strip():
-                key, size = line.rstrip('\n').split('\t')
-                out[key] = ([d for _, d in sorted(ranked.get(key, []))], int(size), None)
-    with open(paths['failures'], encoding='utf-8') as f:
-        for line in f:
-            if line.strip():
-                key, _, message = line.rstrip('\n').split('\t', 2)
-                out[key] = ([], 0, message)
-    return out
 
 
 def parse_action(answer):
@@ -176,11 +135,10 @@ class Session:
         return head + '\n' + '\n'.join(lines)
 
 
-def search_agent(requests, llm, boolean_cli, max_calls):
+def search_agent(requests, llm, max_calls):
     """E4 for [(query_id, request)]. All sessions advance one call at a time together, so each step's new queries
     run in one engine call. Returns {query_id: Session}."""
-    docs_text = load_docs()
-    llm.shared_len, llm.prompt_hash = 1, prompt_sha256()
+    docs_text = load_documents()
     sessions = {qid: Session(qid, text) for qid, text in requests}
     for step in range(max_calls):
         active = [s for s in sessions.values() if not s.done]
@@ -215,7 +173,7 @@ def search_agent(requests, llm, boolean_cli, max_calls):
                                               'no such search number or document). Answer with a valid action.')
             if len(s.judged) >= MAX_JUDGED and not s.done:
                 s.done, s.stop_reason = True, f'{MAX_JUDGED} documents graded'
-        results = run_queries(pending_queries, boolean_cli)
+        results = engine.run(pending_queries, 'agent', k=ENGINE_K, ranking=RANKING)
         for key, (docs, size, error) in results.items():
             qid, number = key.rsplit('#', 1)
             s = sessions[qid]

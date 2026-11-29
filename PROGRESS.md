@@ -517,3 +517,13 @@ test runs NOT made yet, they come at the end with the final runs):
 7. Stretch, cut from the bottom if time runs short: SSR ranking, TREC-COVID and latency, multi-call agent,
    end-to-end faithfulness.
 8. Thesis text. Deadline June 2027; about 10 hours a week.
+
+## Code refactor, 2026-11-29
+The experiment code in api/ was reorganised for readability, with no change in behaviour: api/common.py (paths,
+tokenizer, queries and documents, run records, the Lucene index), api/engine.py (the only place that calls the C++
+engine), api/llm.py (models, the cached client, spending limits); api/planner.py now holds only the prompt, E1 and
+E2. Checked before committing: a verification script rerun every free output with the old code first (as the
+baseline) and with the new code (cache keys of all 1,147+ cached calls; B1, B2, B3, E0, B1-lit; E1, E2, E3 and the
+agent replayed from the caches with 0 new calls; the reranking logic on cached MedCPT scores; both exploratory
+analyses; the final analysis; the harness self-test; the development logs): every output identical. Runs made
+before this refactor name their own git commit, so each can still be traced to the exact code that produced it.
