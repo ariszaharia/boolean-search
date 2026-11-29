@@ -23,7 +23,7 @@ Plan: write the thesis text only after all the code and experiments are finished
    error analysis, thesis text. Optional: TREC-COVID as a second dataset for E4 (stretch, already in the Setting).
 7. Settled 2026-11-14 (Aris): AI-written code is allowed.
 Budget: $5 of OpenAI credit bought 2026-11-14; about $0.28 logged by 2026-11-14 (results/llm_cache/*.jsonl,
-cost_usd). planner.py stops development once all logged calls reach $1.80 and everything at $4.90.
+cost_usd). api/llm.py stops development once all logged calls reach $1.80 and everything at $4.90.
 
 ## The thesis in one paragraph
 Strict Boolean retrieval versus dense vector search in agentic RAG. An LLM writes an S-expression
