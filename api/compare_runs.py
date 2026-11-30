@@ -13,11 +13,10 @@ import os
 import statistics
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-RESULTS = os.path.join(ROOT, 'results')
+from common import K1, RESULTS, ROOT
 
 sys.path.insert(0, ROOT)   # so that "harness" can be imported when this file is run directly
-from harness.run_io import read_run as load_run   # noqa: E402
+from harness.run_io import read_run   # noqa: E402
 
 THRESHOLDS = {
     'mean_top10_overlap': 0.95,
@@ -26,11 +25,17 @@ THRESHOLDS = {
     'mean_spearman_top100': 0.95,
     'median_relative_score_difference_max': 0.02,
 }
-
 # Deviation 1 (see results/pyserini_thresholds.md): Lucene omits the (k1 + 1) factor of textbook BM25.
 # The amended metric 4 divides the engine score by it before comparing.
-K1 = 1.2
 
+
+def passes(name, value):
+    """Whether a measured value meets its threshold: at most it for the *_max metric, at least it otherwise."""
+    if value is None:
+        return False
+    if name.endswith('_max'):
+        return value <= THRESHOLDS[name]
+    return value >= THRESHOLDS[name]
 
 
 def pearson(x, y):
@@ -44,51 +49,55 @@ def pearson(x, y):
 
 
 def spearman_on_common(engine, pyserini):
-    """Spearman correlation over the documents present in both lists."""
-    e_docs = [d for d, _ in engine]
-    p_docs = [d for d, _ in pyserini]
-    common = set(e_docs) & set(p_docs)
+    """Spearman correlation over the documents present in both lists (each ranked inside the common set)."""
+    engine_docs = [doc for doc, _ in engine]
+    pyserini_docs = [doc for doc, _ in pyserini]
+    common = set(engine_docs) & set(pyserini_docs)
     if len(common) < 3:
         return None
-    e_order = [d for d in e_docs if d in common]   # rank inside the common set
-    p_order = [d for d in p_docs if d in common]
-    e_rank = {d: i for i, d in enumerate(e_order)}
-    p_rank = {d: i for i, d in enumerate(p_order)}
+    engine_rank = {doc: i for i, doc in enumerate(d for d in engine_docs if d in common)}
+    pyserini_rank = {doc: i for i, doc in enumerate(d for d in pyserini_docs if d in common)}
     docs = list(common)
-    return pearson([e_rank[d] for d in docs], [p_rank[d] for d in docs])
+    return pearson([engine_rank[d] for d in docs], [pyserini_rank[d] for d in docs])
+
+
+def compare_query(query_id, engine, pyserini, score_diffs, scaled_diffs):
+    """The per-query row; also adds the relative score differences of the shared top-10 documents."""
+    engine10, pyserini10 = engine[:10], pyserini[:10]
+    engine10_docs = [doc for doc, _ in engine10]
+    pyserini10_docs = [doc for doc, _ in pyserini10]
+    pyserini_score = dict(pyserini10)
+    for doc, score in engine10:
+        if doc in pyserini_score and pyserini_score[doc] != 0:
+            p = pyserini_score[doc]
+            score_diffs.append(abs(score - p) / abs(p))
+            scaled_diffs.append(abs(score / (K1 + 1.0) - p) / abs(p))
+    return {
+        'query_id': query_id,
+        'top10_overlap': len(set(engine10_docs) & set(pyserini10_docs)) / 10,
+        'same_top1': bool(engine and pyserini and engine[0][0] == pyserini[0][0]),
+        'spearman_top100': spearman_on_common(engine, pyserini),
+        'engine_top10': engine10_docs, 'pyserini_top10': pyserini10_docs,
+    }
 
 
 def main():
-    e_path = os.path.join(RESULTS, 'engine_top100.tsv')
-    p_path = os.path.join(RESULTS, 'pyserini_top100.tsv')
-    for p in (e_path, p_path):
-        if not os.path.isfile(p):
-            sys.exit(f'Missing {p}')
-    engine, pyserini = load_run(e_path), load_run(p_path)
+    engine_path = os.path.join(RESULTS, 'engine_top100.tsv')
+    pyserini_path = os.path.join(RESULTS, 'pyserini_top100.tsv')
+    for path in (engine_path, pyserini_path):
+        if not os.path.isfile(path):
+            sys.exit(f'Missing {path}')
+    engine, pyserini = read_run(engine_path), read_run(pyserini_path)
 
-    qids = sorted(set(engine) & set(pyserini))
-    only_e, only_p = set(engine) - set(pyserini), set(pyserini) - set(engine)
-    if not qids:
+    query_ids = sorted(set(engine) & set(pyserini))
+    only_engine, only_pyserini = set(engine) - set(pyserini), set(pyserini) - set(engine)
+    if not query_ids:
         sys.exit('No query appears in both files.')
-    print(f'Queries in both runs: {len(qids)}  (only engine: {len(only_e)}, only Pyserini: {len(only_p)})')
+    print(f'Queries in both runs: {len(query_ids)}  '
+          f'(only engine: {len(only_engine)}, only Pyserini: {len(only_pyserini)})')
 
-    per_query, score_diffs, scaled_diffs = [], [], []
-    for q in qids:
-        e, p = engine[q], pyserini[q]
-        e10, p10 = e[:10], p[:10]
-        e10_docs, p10_docs = [d for d, _ in e10], [d for d, _ in p10]
-        overlap = len(set(e10_docs) & set(p10_docs)) / 10
-        same_top1 = bool(e and p and e[0][0] == p[0][0])
-        p_scores = dict(p10)
-        for d, s in e10:
-            if d in p_scores and p_scores[d] != 0:
-                score_diffs.append(abs(s - p_scores[d]) / abs(p_scores[d]))
-                scaled_diffs.append(abs(s / (K1 + 1.0) - p_scores[d]) / abs(p_scores[d]))
-        per_query.append({
-            'query_id': q, 'top10_overlap': overlap, 'same_top1': same_top1,
-            'spearman_top100': spearman_on_common(e, p),
-            'engine_top10': e10_docs, 'pyserini_top10': p10_docs,
-        })
+    score_diffs, scaled_diffs = [], []
+    per_query = [compare_query(q, engine[q], pyserini[q], score_diffs, scaled_diffs) for q in query_ids]
 
     spearmans = [r['spearman_top100'] for r in per_query if r['spearman_top100'] is not None]
     measured = {
@@ -98,21 +107,16 @@ def main():
         'mean_spearman_top100': statistics.mean(spearmans) if spearmans else None,
         'median_relative_score_difference_max': statistics.median(score_diffs) if score_diffs else None,
     }
-    passed = {
-        'mean_top10_overlap': measured['mean_top10_overlap'] >= THRESHOLDS['mean_top10_overlap'],
-        'share_queries_overlap_at_least_0.8': measured['share_queries_overlap_at_least_0.8'] >= THRESHOLDS['share_queries_overlap_at_least_0.8'],
-        'share_queries_same_top1': measured['share_queries_same_top1'] >= THRESHOLDS['share_queries_same_top1'],
-        'mean_spearman_top100': measured['mean_spearman_top100'] is not None and measured['mean_spearman_top100'] >= THRESHOLDS['mean_spearman_top100'],
-        'median_relative_score_difference_max': measured['median_relative_score_difference_max'] is not None and measured['median_relative_score_difference_max'] <= THRESHOLDS['median_relative_score_difference_max'],
-    }
+    passed = {name: passes(name, measured[name]) for name in THRESHOLDS}
 
+    # The amended metric 4 replaces the pre-registered one; the other four stay.
     scaled_median = statistics.median(scaled_diffs) if scaled_diffs else None
     amended_passed = dict(passed)
-    amended_passed['median_relative_score_difference_max'] = (
-        scaled_median is not None and scaled_median <= THRESHOLDS['median_relative_score_difference_max'])
+    amended_passed['median_relative_score_difference_max'] = passes('median_relative_score_difference_max',
+                                                                     scaled_median)
 
     worst = sorted(per_query, key=lambda r: r['top10_overlap'])[:10]
-    out = {'n_queries': len(qids), 'thresholds': THRESHOLDS, 'measured': measured,
+    out = {'n_queries': len(query_ids), 'thresholds': THRESHOLDS, 'measured': measured,
            'passed': passed, 'all_passed': all(passed.values()),
            'amended_metric4_median_relative_score_difference_scaled': scaled_median,
            'amended_all_passed': all(amended_passed.values()),
@@ -123,10 +127,13 @@ def main():
 
     print()
     for name in THRESHOLDS:
-        m = measured[name]
+        value = measured[name]
+        if value is None:
+            print(f'[FAIL] {name}: no data')
+            continue
         mark = 'PASS' if passed[name] else 'FAIL'
-        cmp_ = '<=' if name.endswith('_max') else '>='
-        print(f'[{mark}] {name}: {m:.4f}  (needs {cmp_} {THRESHOLDS[name]})' if m is not None else f'[FAIL] {name}: no data')
+        direction = '<=' if name.endswith('_max') else '>='
+        print(f'[{mark}] {name}: {value:.4f}  (needs {direction} {THRESHOLDS[name]})')
     print('\nOVERALL (pre-registered metrics):', 'PASS' if out['all_passed'] else 'FAIL')
     if scaled_median is not None:
         print(f'Amended metric 4 (engine score / (k1+1) vs Pyserini): median {scaled_median:.4f}  '

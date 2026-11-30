@@ -19,7 +19,6 @@ import os
 import sys
 
 from common import B, CORPUS, K, K1, RESULTS, WORK, build_lucene_index, words_of
-from common import ROOT  # noqa: F401  (imported from here by api/targeted.py)
 
 INDEX_DIR = os.path.join(WORK, 'lucene_index')   # unstemmed, stopwords kept
 OUT_QUERIES = os.path.join(RESULTS, 'queries_words.tsv')

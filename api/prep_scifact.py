@@ -1,32 +1,38 @@
-from datasets import load_dataset
+"""
+Writes the SciFact corpus as data/scifact.tsv: one document per line, doc_id <TAB> title and abstract.
+Documents are in increasing numeric id order (the C++ engine needs it), and Greek letters are written as their
+names (TNF-α -> TNF-alpha, see api/greek.py).
+
+Run from the project folder:   venv\\Scripts\\python.exe api/prep_scifact.py
+"""
 import os
 
+from datasets import load_dataset
+
+from common import CORPUS
 from greek import greek_to_names
 
-script_dir = os.path.dirname(os.path.abspath(__file__))
-data_dir = os.path.join(script_dir, '..', 'data')
-os.makedirs(data_dir, exist_ok=True)
-output_file = os.path.join(data_dir, 'scifact.tsv')
+EXPECTED_DOCUMENTS = 5183
 
-corpus = load_dataset("BeIR/scifact", "corpus", split="corpus")
 
-# The C++ engine needs document ids in increasing numeric order.
-docs = sorted(corpus, key=lambda d: int(d['_id']))
+def one_line(text):
+    return text.replace('\t', ' ').replace('\n', ' ')
 
-with open(output_file, 'w', encoding='utf-8') as fout:
-    count = 0
-    for doc in docs:
-        doc_id = doc['_id']
-        title = doc['title']
-        text = doc['text']
-        
-        full_text = f"{title} {text}".replace('\t', ' ').replace('\n', ' ')
-        # Greek letters become their names (TNF-α -> TNF-alpha), see api/greek.py.
-        full_text = greek_to_names(full_text)
 
-        fout.write(f"{doc_id}\t{full_text}\n")
-        count += 1
+def main():
+    os.makedirs(os.path.dirname(CORPUS), exist_ok=True)
+    corpus = load_dataset("BeIR/scifact", "corpus", split="corpus")
+    docs = sorted(corpus, key=lambda d: int(d['_id']))
 
-print(f"Exported {count} documents to {output_file}")
-if count != 5183:
-    print("WARNING: SciFact should have 5183 documents.")
+    with open(CORPUS, 'w', encoding='utf-8') as f:
+        for doc in docs:
+            text = greek_to_names(one_line(f"{doc['title']} {doc['text']}"))
+            f.write(f"{doc['_id']}\t{text}\n")
+
+    print(f"Exported {len(docs)} documents to {CORPUS}")
+    if len(docs) != EXPECTED_DOCUMENTS:
+        print(f"WARNING: SciFact should have {EXPECTED_DOCUMENTS} documents.")
+
+
+if __name__ == '__main__':
+    main()

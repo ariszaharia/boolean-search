@@ -30,6 +30,7 @@ from targeted import TARGETED_DIR, load_claims, load_relevant, usable_claims
 SEED = 20261015
 PER_CATEGORY = 25
 CANDIDATES = os.path.join(TARGETED_DIR, 'candidates')
+CATEGORIES = ('exclusion', 'phrase', 'identifier', 'paraphrase')     # the order of the query ids
 
 # {c} = the claim ending with its full stop; {c0} = without it. {x} = what is excluded, {t} = the required term.
 EXCLUDE_PHRASINGS = ['{c0}, but not {x}.', '{c} Exclude {x}.', '{c} I am not interested in {x}.',
@@ -66,10 +67,81 @@ def read_tsv(path, required=True):
     return [dict(zip(header, line.split('\t'))) for line in lines[1:]]
 
 
+def candidates_by_claim(name):
+    """{claim_id: [rows]} of one candidate file, rows in file order."""
+    rows = {}
+    for row in read_tsv(os.path.join(CANDIDATES, name)):
+        rows.setdefault(row['claim_id'], []).append(row)
+    return rows
+
+
 def with_stop(claim):
     """(claim ending with a full stop, claim without its final full stop)."""
     c0 = claim.rstrip().rstrip('.')
     return c0 + '.', c0
+
+
+class Picker:
+    """Picks the claims of every category, visiting claims in the fixed order and using each at most once."""
+
+    def __init__(self, order, skips):
+        self.order = order
+        self.skipped_claims = {(s['category'], s['claim_id']) for s in skips if s['term'] == '*'}
+        self.skipped_terms = {(s['category'], s['claim_id'], s['term']) for s in skips if s['term'] != '*'}
+        self.used = set()
+
+    def options(self, category, claim_id, candidates, term_key):
+        """The claim's candidates for this category that are not skipped, or [] if the claim cannot be used."""
+        if claim_id in self.used or (category, claim_id) in self.skipped_claims:
+            return []
+        return [row for row in candidates.get(claim_id, [])
+                if (category, claim_id, row[term_key]) not in self.skipped_terms]
+
+    def pick(self, category, candidates, term_key, choose):
+        """Up to PER_CATEGORY candidate rows: for each claim in order that has options, choose(options)."""
+        picked = []
+        for claim_id in self.order:
+            options = self.options(category, claim_id, candidates, term_key)
+            if options and len(picked) < PER_CATEGORY:
+                picked.append(choose(options))
+                self.used.add(claim_id)
+        return picked
+
+    def pick_paraphrases(self, overlap_share):
+        """The first PER_CATEGORY unused claims whose overlap share is above 0."""
+        picked = []
+        for claim_id in self.order:
+            if len(picked) == PER_CATEGORY:
+                break
+            if (claim_id in self.used or ('paraphrase', claim_id) in self.skipped_claims
+                    or overlap_share.get(claim_id, 0) == 0):
+                continue
+            picked.append({'claim_id': claim_id})
+            self.used.add(claim_id)
+        return picked
+
+
+def query_and_rule(category, i, row, claim, paraphrase_text):
+    """(the query's columns without its id, the rule's columns without its id) for the i-th pick of a category."""
+    claim_id = row['claim_id']
+    c, c0 = with_stop(claim)
+    if category == 'exclusion':
+        phrasing = EXCLUDE_PHRASINGS[i % len(EXCLUDE_PHRASINGS)]
+        text = phrasing.format(c=c, c0=c0, x=EXCLUDE_NAMES[row['exclude']])
+        return (category, claim_id, 'trap', text), ('exclude', row['rule'], 'no')
+    if category == 'paraphrase':
+        return (category, claim_id, 'paraphrase', paraphrase_text.get(claim_id, '')), ('none', '-', '-')
+    phrasing = REQUIRE_PHRASINGS[i % len(REQUIRE_PHRASINGS)]
+    text = phrasing.format(c=c, c0=c0, t=row['term'])
+    kind = 'trap' if row['trap'] == 'yes' else 'no-trap'
+    return (category, claim_id, kind, text), ('require', row['rule'], row['in_claim'])
+
+
+def write_tsv(name, header, rows):
+    with open(os.path.join(TARGETED_DIR, name), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(header + '\n')
+        for row in rows:
+            f.write('\t'.join(row) + '\n')
 
 
 def main():
@@ -78,82 +150,38 @@ def main():
     random.Random(SEED).shuffle(order)
 
     skips = read_tsv(os.path.join(TARGETED_DIR, 'skips.tsv'), required=False)
-    skipped_claims = {(s['category'], s['claim_id']) for s in skips if s['term'] == '*'}
-    skipped_terms = {(s['category'], s['claim_id'], s['term']) for s in skips if s['term'] != '*'}
-    paraphrase_text = {p['claim_id']: p['text'] for p in read_tsv(os.path.join(TARGETED_DIR, 'paraphrases.tsv'),
-                                                                   required=False)}
+    paraphrases = read_tsv(os.path.join(TARGETED_DIR, 'paraphrases.tsv'), required=False)
+    paraphrase_text = {p['claim_id']: p['text'] for p in paraphrases}
+    overlap_share = {r['claim_id']: float(r['overlap_share'])
+                     for r in read_tsv(os.path.join(CANDIDATES, 'paraphrase.tsv'))}
 
-    def by_claim(name):
-        rows = {}
-        for r in read_tsv(os.path.join(CANDIDATES, name)):
-            rows.setdefault(r['claim_id'], []).append(r)
-        return rows
+    # Fill the categories in the order exclusion, identifier, phrase, paraphrase (fewest candidates first).
+    picker = Picker(order, skips)
+    picked = {}
+    picked['exclusion'] = picker.pick('exclusion', candidates_by_claim('exclusion_trap.tsv'), 'exclude',
+                                      choose=lambda rows: max(rows, key=lambda r: (int(r['corpus_docs']),
+                                                                                   r['exclude'])))
+    picked['identifier'] = picker.pick('identifier', candidates_by_claim('identifier.tsv'), 'term',
+                                       choose=lambda rows: rows[0])
+    picked['phrase'] = picker.pick('phrase', candidates_by_claim('phrase.tsv'), 'term',
+                                   choose=lambda rows: rows[0])
+    picked['paraphrase'] = picker.pick_paraphrases(overlap_share)
 
-    traps, identifiers, phrases = (by_claim('exclusion_trap.tsv'), by_claim('identifier.tsv'),
-                                   by_claim('phrase.tsv'))
-    overlap_share = {r['claim_id']: float(r['overlap_share']) for r in read_tsv(os.path.join(CANDIDATES,
-                                                                                            'paraphrase.tsv'))}
-    used, picked = set(), {}
-
-    def usable(category, qid, candidates, term_key):
-        """The candidates of this claim for this category that are not skipped, or [] if the claim cannot be used."""
-        if qid in used or (category, qid) in skipped_claims:
-            return []
-        return [r for r in candidates.get(qid, []) if (category, qid, r[term_key]) not in skipped_terms]
-
-    picked['exclusion'] = []
-    for qid in order:
-        rows = usable('exclusion', qid, traps, 'exclude')
-        if rows and len(picked['exclusion']) < PER_CATEGORY:
-            row = max(rows, key=lambda r: (int(r['corpus_docs']), r['exclude']))
-            picked['exclusion'].append(row)
-            used.add(qid)
-    for category, candidates in (('identifier', identifiers), ('phrase', phrases)):
-        picked[category] = []
-        for qid in order:
-            rows = usable(category, qid, candidates, 'term')
-            if rows and len(picked[category]) < PER_CATEGORY:
-                picked[category].append(rows[0])
-                used.add(qid)
-    picked['paraphrase'], missing = [], []
-    for qid in order:
-        if len(picked['paraphrase']) == PER_CATEGORY:
-            break
-        if qid in used or ('paraphrase', qid) in skipped_claims or overlap_share.get(qid, 0) == 0:
-            continue
-        picked['paraphrase'].append({'claim_id': qid})
-        used.add(qid)
-        if qid not in paraphrase_text:
-            missing.append(qid)
-
+    # Number the queries t001... in the order exclusion, phrase, identifier, paraphrase.
     queries, rules = [], []
-    number = 0
-    for category in ('exclusion', 'phrase', 'identifier', 'paraphrase'):
+    for category in CATEGORIES:
         for i, row in enumerate(picked[category]):
-            number += 1
-            tid, qid = f't{number:03d}', row['claim_id']
-            c, c0 = with_stop(claims[qid])
-            if category == 'exclusion':
-                text = EXCLUDE_PHRASINGS[i % len(EXCLUDE_PHRASINGS)].format(c=c, c0=c0, x=EXCLUDE_NAMES[row['exclude']])
-                queries.append((tid, category, qid, 'trap', text))
-                rules.append((tid, 'exclude', row['rule'], 'no'))
-            elif category == 'paraphrase':
-                queries.append((tid, category, qid, 'paraphrase', paraphrase_text.get(qid, '')))
-                rules.append((tid, 'none', '-', '-'))
-            else:
-                text = REQUIRE_PHRASINGS[i % len(REQUIRE_PHRASINGS)].format(c=c, c0=c0, t=row['term'])
-                queries.append((tid, category, qid, 'trap' if row['trap'] == 'yes' else 'no-trap', text))
-                rules.append((tid, 'require', row['rule'], row['in_claim']))
+            query_id = f't{len(queries) + 1:03d}'
+            query, rule = query_and_rule(category, i, row, claims[row['claim_id']], paraphrase_text)
+            queries.append((query_id, *query))
+            rules.append((query_id, *rule))
 
-    for name, header, rows in (('queries.tsv', 'query_id\tcategory\tbase_claim_id\tkind\ttext', queries),
-                               ('rules.tsv', 'query_id\ttype\trule\tin_claim', rules)):
-        with open(os.path.join(TARGETED_DIR, name), 'w', encoding='utf-8', newline='\n') as f:
-            f.write(header + '\n')
-            for row in rows:
-                f.write('\t'.join(row) + '\n')
-    for category in ('exclusion', 'phrase', 'identifier', 'paraphrase'):
+    write_tsv('queries.tsv', 'query_id\tcategory\tbase_claim_id\tkind\ttext', queries)
+    write_tsv('rules.tsv', 'query_id\ttype\trule\tin_claim', rules)
+    for category in CATEGORIES:
         print(f'  {category:11s} {len(picked[category]):3d} / {PER_CATEGORY}')
     print(f'Skips used: {len(skips)}. Wrote {len(queries)} queries to data/targeted/queries.tsv and rules.tsv.')
+    missing = [row['claim_id'] for row in picked['paraphrase'] if row['claim_id'] not in paraphrase_text]
     if missing:
         print(f'Paraphrases still to write (claim ids, in order): {" ".join(missing)}')
 

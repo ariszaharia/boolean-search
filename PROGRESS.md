@@ -527,3 +527,8 @@ baseline) and with the new code (cache keys of all 1,147+ cached calls; B1, B2, 
 agent replayed from the caches with 0 new calls; the reranking logic on cached MedCPT scores; both exploratory
 analyses; the final analysis; the harness self-test; the development logs): every output identical. Runs made
 before this refactor name their own git commit, so each can still be traced to the exact code that produced it.
+The same was then done for the rest of the code, each part checked the same way: harness/final_analysis.py
+(report byte-identical), the C++ engine (all outputs of boolean_cli, search_cli and why_not_cli identical,
+ctest 6/6), and the data scripts (prep_*.py rerun from the cached datasets, targeted_candidates/draft/build and
+compare_runs rerun: every data file byte-identical; targeted_build's error messages identical on deliberately
+broken input).

@@ -1,25 +1,37 @@
-from datasets import load_dataset
+"""
+Writes the SciFact claims: data/scifact_queries_<split>.tsv, one per line, query_id <TAB> text, ids increasing.
+A query belongs to a split if that split's qrels judge it (the same splits as api/prep_qrels.py). Greek letters
+are written as their names, exactly as in the corpus (api/greek.py).
+
+Run from the project folder:   venv\\Scripts\\python.exe api/prep_queries.py
+"""
 import os
 
+from datasets import load_dataset
+
+from common import ROOT
 from greek import greek_to_names
 
-script_dir = os.path.dirname(os.path.abspath(__file__))
-data_dir = os.path.join(script_dir, '..', 'data')
-os.makedirs(data_dir, exist_ok=True)
+DATA = os.path.join(ROOT, 'data')
 
-queries = load_dataset("BeIR/scifact", "queries", split="queries")
-# Greek letters become their names, exactly as in the corpus (api/greek.py).
-text_of = {str(q['_id']): greek_to_names(q['text'].replace('\t', ' ').replace('\n', ' ')) for q in queries}
 
-# Same splits as api/prep_qrels.py: a query belongs to a split if that split's qrels judge it.
-for split in ('train', 'test'):
-    ids = {str(r['query-id']) for r in load_dataset("BeIR/scifact-qrels", split=split)}
-    missing = sorted(ids - set(text_of))
-    if missing:
-        raise SystemExit(f"{split}: {len(missing)} judged queries have no text, e.g. {missing[:5]}")
+def main():
+    os.makedirs(DATA, exist_ok=True)
+    queries = load_dataset("BeIR/scifact", "queries", split="queries")
+    text_of = {str(q['_id']): greek_to_names(q['text'].replace('\t', ' ').replace('\n', ' ')) for q in queries}
 
-    output_file = os.path.join(data_dir, f'scifact_queries_{split}.tsv')
-    with open(output_file, 'w', encoding='utf-8') as fout:
-        for qid in sorted(ids, key=int):
-            fout.write(f"{qid}\t{text_of[qid]}\n")
-    print(f"{split}: {len(ids)} queries -> {output_file}")
+    for split in ('train', 'test'):
+        ids = {str(row['query-id']) for row in load_dataset("BeIR/scifact-qrels", split=split)}
+        missing = sorted(ids - set(text_of))
+        if missing:
+            raise SystemExit(f"{split}: {len(missing)} judged queries have no text, e.g. {missing[:5]}")
+
+        path = os.path.join(DATA, f'scifact_queries_{split}.tsv')
+        with open(path, 'w', encoding='utf-8') as f:
+            for query_id in sorted(ids, key=int):
+                f.write(f"{query_id}\t{text_of[query_id]}\n")
+        print(f"{split}: {len(ids)} queries -> {path}")
+
+
+if __name__ == '__main__':
+    main()
