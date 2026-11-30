@@ -83,6 +83,11 @@ def parse_action(answer):
     return action if isinstance(action, dict) else None
 
 
+INVALID_JSON = 'Your answer was not one valid JSON object. Answer again with exactly one JSON object as described.'
+INVALID_ACTION = ('That action could not be carried out (unknown action, missing query, no such search number or '
+                  'document). Answer with a valid action.')
+
+
 class Session:
     """One request's search: the transcript, the searches, the graded documents and what the model must grade."""
 
@@ -95,7 +100,42 @@ class Session:
         self.calls, self.done, self.stop_reason = 0, False, None
         self.steps = []             # per call: {'answer', 'action', 'observation'}
 
+    def finish(self, reason):
+        self.done, self.stop_reason = True, reason
+
+    def observe(self, text):
+        """What the model will be shown after its last answer."""
+        self.steps[-1]['observation'] = text
+
+    def take_answer(self, answer, documents):
+        """Handles one answer of the model: records its grades and carries out its action. Returns the Boolean query
+        to run if the action is a search (the engine runs every session's searches of a step together), else None."""
+        self.calls += 1
+        self.messages.append({'role': 'assistant', 'content': answer})
+        action = parse_action(answer)
+        self.steps.append({'answer': answer, 'action': action, 'observation': None})
+        if action is None:
+            self.observe(INVALID_JSON)
+            return None
+        self.record_judgments(action)
+        kind, query = action.get('action'), None
+        if kind == 'stop':
+            self.finish('model stopped')
+        elif kind == 'search' and isinstance(action.get('query'), str) and action['query'].strip():
+            query = ' '.join(action['query'].split())
+            self.searches.append({'query': query, 'docs': [], 'size': 0, 'error': None, 'next': 0})
+        elif kind == 'more' and isinstance(action.get('search'), int) and 1 <= action['search'] <= len(self.searches):
+            self.observe(self.show(action['search'], documents))
+        elif kind == 'read' and str(action.get('doc')) in documents:
+            self.observe(f'[doc {action["doc"]}] {documents[str(action["doc"])]}')
+        else:
+            self.observe(INVALID_ACTION)
+        if len(self.judged) >= MAX_JUDGED and not self.done:
+            self.finish(f'{MAX_JUDGED} documents graded')
+        return query
+
     def record_judgments(self, action):
+        """The grades of the documents shown since the last answer (others are ignored)."""
         judgments = action.get('judgments') if isinstance(action.get('judgments'), dict) else {}
         for doc, value in judgments.items():
             doc = str(doc)
@@ -110,7 +150,7 @@ class Session:
                                 'call': self.calls}
         self.shown = []
 
-    def show(self, number, docs_text):
+    def show(self, number, documents):
         """Observation with the next SHOW_N unjudged results of search `number` (1-based)."""
         s = self.searches[number - 1]
         if s['error']:
@@ -125,7 +165,7 @@ class Session:
                 skipped += 1
                 continue
             self.shown.append(doc)
-            snippet = ' '.join(docs_text[doc].split()[:SNIPPET_WORDS])
+            snippet = ' '.join(documents[doc].split()[:SNIPPET_WORDS])
             lines.append(f'[doc {doc}] (result {s["next"]}) {snippet} ...')
         head = f'Search {number}: {s["query"]}\n{s["size"]} documents match.'
         if skipped:
@@ -138,53 +178,32 @@ class Session:
 def search_agent(requests, llm, max_calls):
     """E4 for [(query_id, request)]. All sessions advance one call at a time together, so each step's new queries
     run in one engine call. Returns {query_id: Session}."""
-    docs_text = load_documents()
+    documents = load_documents()
     sessions = {qid: Session(qid, text) for qid, text in requests}
     for step in range(max_calls):
         active = [s for s in sessions.values() if not s.done]
         if not active:
             break
         print(f'  step {step + 1}: {len(active)} active searches', flush=True)
-        pending_queries = []
+        # 1. Every active session gets the model's next answer; a search is collected, not run yet.
+        searches = []
         for s in active:
-            answer = llm.chat(s.messages)
-            s.calls += 1
-            s.messages.append({'role': 'assistant', 'content': answer})
-            action = parse_action(answer)
-            s.steps.append({'answer': answer, 'action': action, 'observation': None})
-            if action is None:
-                s.steps[-1]['observation'] = ('Your answer was not one valid JSON object. Answer again with exactly '
-                                              'one JSON object as described.')
-                continue
-            s.record_judgments(action)
-            kind = action.get('action')
-            if kind == 'stop':
-                s.done, s.stop_reason = True, 'model stopped'
-            elif kind == 'search' and isinstance(action.get('query'), str) and action['query'].strip():
-                s.searches.append({'query': ' '.join(action['query'].split()), 'docs': [], 'size': 0,
-                                   'error': None, 'next': 0})
-                pending_queries.append((f'{s.qid}#{len(s.searches)}', s.searches[-1]['query']))
-            elif kind == 'more' and isinstance(action.get('search'), int) and 1 <= action['search'] <= len(s.searches):
-                s.steps[-1]['observation'] = s.show(action['search'], docs_text)
-            elif kind == 'read' and str(action.get('doc')) in docs_text:
-                s.steps[-1]['observation'] = f'[doc {action["doc"]}] {docs_text[str(action["doc"])]}'
-            else:
-                s.steps[-1]['observation'] = ('That action could not be carried out (unknown action, missing query, '
-                                              'no such search number or document). Answer with a valid action.')
-            if len(s.judged) >= MAX_JUDGED and not s.done:
-                s.done, s.stop_reason = True, f'{MAX_JUDGED} documents graded'
-        results = engine.run(pending_queries, 'agent', k=ENGINE_K, ranking=RANKING)
-        for key, (docs, size, error) in results.items():
+            query = s.take_answer(llm.chat(s.messages), documents)
+            if query is not None:
+                searches.append((f'{s.qid}#{len(s.searches)}', query))
+        # 2. The engine runs all of this step's searches at once; each session is shown its first results.
+        for key, (docs, size, error) in engine.run(searches, 'agent', k=ENGINE_K, ranking=RANKING).items():
             qid, number = key.rsplit('#', 1)
             s = sessions[qid]
             s.searches[int(number) - 1].update({'docs': docs, 'size': size, 'error': error})
-            s.steps[-1]['observation'] = s.show(int(number), docs_text)
+            s.observe(s.show(int(number), documents))
+        # 3. The observations go into the transcripts of the sessions that go on.
         for s in active:
             if not s.done:
                 s.messages.append({'role': 'user', 'content': s.steps[-1]['observation']})
     for s in sessions.values():
         if not s.done:
-            s.done, s.stop_reason = True, f'budget of {max_calls} calls'
+            s.finish(f'budget of {max_calls} calls')
     return sessions
 
 
