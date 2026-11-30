@@ -30,20 +30,9 @@ int main(int argc, char** argv) {
     const size_t k = (argc > 5) ? static_cast<size_t>(std::stoul(argv[5])) : 100;
 
     InvertedIndex index;
-    {
-        std::ifstream in(corpus_path);
-        if (!in) { std::cerr << "Cannot open " << corpus_path << "\n"; return 1; }
-        std::string line;
-        int loaded = 0;
-        while (std::getline(in, line)) {
-            if (!line.empty() && line.back() == '\r') line.pop_back();
-            size_t tab = line.find('\t');
-            if (tab == std::string::npos) continue;
-            index.add_document(std::stoi(line.substr(0, tab)), line.substr(tab + 1));
-            loaded++;
-        }
-        std::cerr << "Loaded " << loaded << " documents\n";
-    }
+    const int loaded = index.load_tsv(corpus_path);
+    if (loaded < 0) { std::cerr << "Cannot open " << corpus_path << "\n"; return 1; }
+    std::cerr << "Loaded " << loaded << " documents\n";
 
     BM25Scorer scorer(index, 1.2, 0.75);
 
