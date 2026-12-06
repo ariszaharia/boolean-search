@@ -14,11 +14,12 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
 
-from openai import OpenAI, RateLimitError
+from openai import InternalServerError, OpenAI, RateLimitError
 
 from common import ROOT
 
@@ -33,6 +34,16 @@ MODELS = {
                               'api_key_env': 'GEMINI_API_KEY', 'version': '3.5-flash-lite-07-2026',
                               'params': {'reasoning_effort': 'minimal'}, 'seed': False, 'min_interval': 7,
                               'description': 'Gemini 3.5 Flash-Lite, reasoning effort minimal, Gemini API free tier'},
+    # Open weights (Google's Gemma 4, Apache 2.0), reached for free through the Gemini API (the laptop cannot run
+    # it). It always thinks first: the API refuses every setting that turns thinking off (tested 2026-12-06), and
+    # the thought is written into the answer as <thought>...</thought>, which visible() removes. The thought counts
+    # against the answer's token limit, so the limit is fixed high for every caller. The endpoint rejects seed.
+    'gemma-4-31b': {'model': 'gemma-4-31b-it',
+                    'base_url': 'https://generativelanguage.googleapis.com/v1beta/openai/',
+                    'api_key_env': 'GEMINI_API_KEY', 'version': '001', 'seed': False, 'min_interval': 2,
+                    'max_tokens': 8192,
+                    'description': 'Gemma 4 31B IT (open weights), thinking always on, temperature 0, Gemini API '
+                                   'free tier'},
     # Paid (OpenAI). price: dollars per million (input, output) tokens, for the spending limits and the run record;
     # output includes hidden reasoning tokens. GPT-6 models accept temperature only with reasoning effort none.
     'gpt-6-sol': {'model': 'gpt-6-sol', 'base_url': 'https://api.openai.com/v1', 'api_key_env': 'OPENAI_API_KEY',
@@ -57,13 +68,21 @@ DEFAULT_MAX_COST = 1.0
 DEV_SPEND_LIMIT = 1.80
 TOTAL_SPEND_LIMIT = 4.90
 RATE_LIMIT_WAITS = [30, 60, 120]   # seconds to wait after each 429 before giving up (a daily limit does not clear)
+BUSY_WAITS = [30, 60, 120, 300, 600]   # seconds to wait after each 503 (the free tier's "high demand")
+THOUGHT = re.compile(r'<thought>.*?(</thought>|$)', re.DOTALL)
+
+
+def visible(answer):
+    """The answer without the model's thought (Gemma 4 writes it as <thought>...</thought>; no other model here
+    writes one, so their answers are unchanged)."""
+    return THOUGHT.sub('', answer).strip() if '<thought>' in answer else answer
 
 
 def request_settings(alias, max_tokens=None):
     """What is sent with every call besides the messages; also part of the cache key."""
     config = MODELS[alias]
     settings = {'temperature': TEMPERATURE,
-                config.get('max_tokens_param', 'max_tokens'): max_tokens or MAX_TOKENS}
+                config.get('max_tokens_param', 'max_tokens'): config.get('max_tokens') or max_tokens or MAX_TOKENS}
     if config.get('seed', True):
         settings['seed'] = SEED
     settings.update(config.get('params', {}))
@@ -147,7 +166,7 @@ class LLM:
         key = self.key(messages)
         if key in self.cache:
             self.cache_hits += 1
-            return self.cache[key]
+            return visible(self.cache[key])
         r = self.call(messages)
         answer = r.choices[0].message.content or ''
         self.calls += 1
@@ -169,7 +188,7 @@ class LLM:
         with open(self.cache_path, 'a', encoding='utf-8') as f:
             f.write(json.dumps(entry, ensure_ascii=False) + '\n')
         self.cache[key] = answer
-        return answer
+        return visible(answer)
 
     def call(self, messages):
         """One API call, after the spending checks, spaced by min_interval; a 429 (too many requests) is waited out
@@ -181,7 +200,8 @@ class LLM:
             if self.spent_before + self.cost >= self.spend_limit:
                 raise SystemExit(f'Spending limit reached: about ${self.spent_before + self.cost:.3f} logged in total '
                                  f'(limit ${self.spend_limit:.2f}). Stopped before the next call; the calls are cached.')
-        for wait in RATE_LIMIT_WAITS + [None]:
+        rate_waits, busy_waits = list(RATE_LIMIT_WAITS), list(BUSY_WAITS)
+        while True:
             pause = self.config.get('min_interval', 0) - (time.monotonic() - self.last_call)
             if pause > 0:
                 time.sleep(pause)
@@ -190,10 +210,18 @@ class LLM:
                 return self.client.chat.completions.create(model=self.config['model'], messages=messages,
                                                            **self.settings)
             except RateLimitError as e:
-                if wait is None:
+                if not rate_waits:
                     raise SystemExit(f'Rate limit still reached after {len(RATE_LIMIT_WAITS)} waits ({e}). Probably '
                                      f'the daily limit: rerun later; the {self.calls} calls made so far are cached.')
-                print(f'  rate limit (429), waiting {wait} s')
+                wait = rate_waits.pop(0)
+                print(f'  rate limit (429), waiting {wait} s', flush=True)
+                time.sleep(wait)
+            except InternalServerError as e:
+                if not busy_waits:
+                    raise SystemExit(f'The provider is still busy after {len(BUSY_WAITS)} waits ({e}). Rerun later; '
+                                     f'the {self.calls} calls made so far are cached.')
+                wait = busy_waits.pop(0)
+                print(f'  provider busy ({e.status_code}), waiting {wait} s', flush=True)
                 time.sleep(wait)
 
     def summary(self):
