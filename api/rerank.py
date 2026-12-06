@@ -68,7 +68,7 @@ RERANKERS = {
                'fixed_in_hypotheses': '2026-10-28',   # the reranker of H3 and H7 (clarification of that date)
                'description': 'MedCPT cross-encoder (NCBI; Jin et al., 2023), PubMedBERT trained on PubMed search '
                               'logs. Local, free, public domain; tried on a development sample of train'},
-    # The baseline for the reranker (asked for by the supervisor: "something incredibly simple, a plain sort"), so
+    # The baseline for the reranker (suggested by an advisor: "something incredibly simple, a plain sort"), so
     # MedCPT's gain can be told apart from the gain of reordering the same pool at all. No model; exploratory
     # (not in hypotheses.md), so it writes to results/exploratory/.
     'overlap': {'kind': 'simple', 'revision': 'none', 'max_tokens': None,

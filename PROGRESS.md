@@ -534,7 +534,7 @@ compare_runs rerun: every data file byte-identical; targeted_build's error messa
 broken input).
 
 ## Ablation by component, 2026-12-06 (exploratory)
-Asked for by the supervisor (6 Dec): the pipeline has many parts, so each must also be measured on its own, with a
+Suggested by an advisor (not the thesis supervisor; 6 Dec): the pipeline has many parts, so each must also be measured on its own, with a
 metric of its own, besides the end-to-end nDCG@10. Also from that message: try an open model instead of GPT-6
 (not started), a budget of 10 calls is fine, a comparison with another engine is welcome.
 `api/components.py` (free: committed runs, plans and sessions, plus the C++ engine) ->
@@ -551,7 +551,7 @@ results/exploratory/components.md / .json. Test split (targeted in the file):
 - Agent: 5.2 calls, 2.9 searches per claim; 4% of searches fail to parse, 26% return nothing; it stops by itself
   on 261 of 300. It sees 79% of the relevant abstracts. As a relevance judge (its grades vs the qrels): grade >= 2
   has precision 0.55 and recall 0.82; grade 3 precision 0.74, recall 0.54. Only 5 relevant abstracts got grade 0.
-- Baseline reranker (supervisor, earlier message: "a baseline reranker, something incredibly simple, a plain
+- Baseline reranker (the same advisor, earlier message: "a baseline reranker, something incredibly simple, a plain
   sort"; first misread as "MedCPT on the baselines", which was already done). `rerank.py --reranker overlap`:
   the same top 100 as MedCPT, sorted by how many of the claim's content words each abstract contains (ties keep
   the first-stage order); results/exploratory/*-rr100-overlap_*. Test, nDCG@10 none / overlap / MedCPT:

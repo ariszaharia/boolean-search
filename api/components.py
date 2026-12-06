@@ -1,5 +1,5 @@
 """
-Ablation by component (exploratory, asked for by the supervisor on 2026-12-06): every part of the pipeline
+Ablation by component (exploratory, suggested by an advisor on 2026-12-06): every part of the pipeline
 measured on its own, with a metric of its own, next to the end-to-end nDCG@10 the final analysis already reports.
 Free: it reads the committed runs, plans and agent sessions and reruns only the C++ engine (no model calls).
 
