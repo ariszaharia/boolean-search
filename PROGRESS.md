@@ -532,3 +532,22 @@ The same was then done for the rest of the code, each part checked the same way:
 ctest 6/6), and the data scripts (prep_*.py rerun from the cached datasets, targeted_candidates/draft/build and
 compare_runs rerun: every data file byte-identical; targeted_build's error messages identical on deliberately
 broken input).
+
+## Ablation by component, 2026-12-06 (exploratory)
+Asked for by the supervisor (6 Dec): the pipeline has many parts, so each must also be measured on its own, with a
+metric of its own, besides the end-to-end nDCG@10. Also from that message: try an open model instead of GPT-6
+(not started), a budget of 10 calls is fine, a comparison with another engine is welcome.
+`api/components.py` (free: committed runs, plans and sessions, plus the C++ engine) ->
+results/exploratory/components.md / .json. Test split (targeted in the file):
+- The query: E1 set empty for 53% of claims, contains a relevant abstract for 38%, set precision 0.67 (median set
+  size 1). E0 (no LLM): empty for 98%. B1 top 100 contains one for 93%, B3 89%.
+- Relaxation: repairs 143 of the 158 empty E1 sets (116 in one round, 42 needed two); 68% of the repaired sets
+  contain a relevant abstract (median size 5); it never changes a non-empty set. E2 set: hit 70%, precision 0.44.
+- Ranking inside the set: where the E1 set has a relevant abstract (113 claims) both rankings are near perfect
+  (nDCG@10 BM25 0.941, SSR 0.947, p 0.60); only 1 relevant abstract in all E2 sets falls below rank 100. So the
+  Boolean pipeline's loss is in the set (filtering), not in its ranking.
+- Reranker: on claims whose pool has a relevant abstract, MedCPT lifts B1 0.732 -> 0.844, B3 0.719 -> 0.841,
+  E2 0.834 -> 0.911, the agent only 0.877 -> 0.896 (its order already comes from its own grades).
+- Agent: 5.2 calls, 2.9 searches per claim; 4% of searches fail to parse, 26% return nothing; it stops by itself
+  on 261 of 300. It sees 79% of the relevant abstracts. As a relevance judge (its grades vs the qrels): grade >= 2
+  has precision 0.55 and recall 0.82; grade 3 precision 0.74, recall 0.54. Only 5 relevant abstracts got grade 0.

@@ -90,7 +90,7 @@ Everything below is built. Run Python from the project folder with `venv\Scripts
 | Path | What it is |
 |---|---|
 | `harness/` | Scoring and statistics (section 6); `harness/final_analysis.py` gives every confirmatory test with Holm |
-| `api/combine_e4_not.py`, `api/leakage_probe.py` | Two exploratory analyses (section 9.8) |
+| `api/combine_e4_not.py`, `api/leakage_probe.py`, `api/components.py` | Exploratory analyses (section 9.8; components.py: the ablation by component) |
 | `hypotheses.md` | The pre-registration, with its clarifications and deviations |
 
 **Results (`results/`)**
