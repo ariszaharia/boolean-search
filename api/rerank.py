@@ -38,8 +38,9 @@ import time
 from importlib.metadata import version
 
 from common import (ROOT, WORK, corpus_sha256, file_sha256, git_state, load_documents, load_queries, queries_path,
-                    write_json)
+                    words_of, write_json)
 from dev_sample import SAMPLE_SEED, dev_sample
+from targeted import content_words
 
 sys.path.insert(0, ROOT)   # so that "harness" can be imported when this file is run directly
 from harness.run_io import read_run, run_name   # noqa: E402
@@ -67,6 +68,14 @@ RERANKERS = {
                'fixed_in_hypotheses': '2026-10-28',   # the reranker of H3 and H7 (clarification of that date)
                'description': 'MedCPT cross-encoder (NCBI; Jin et al., 2023), PubMedBERT trained on PubMed search '
                               'logs. Local, free, public domain; tried on a development sample of train'},
+    # The baseline for the reranker (asked for by the supervisor: "something incredibly simple, a plain sort"), so
+    # MedCPT's gain can be told apart from the gain of reordering the same pool at all. No model; exploratory
+    # (not in hypotheses.md), so it writes to results/exploratory/.
+    'overlap': {'kind': 'simple', 'revision': 'none', 'max_tokens': None,
+                'fixed_in_hypotheses': None,
+                'description': "sort by the number of the request's content words (words_of, Lucene's English "
+                               'stopwords and numbers left out) that occur in the document; equal counts keep '
+                               "the reranked run's order"},
 }
 # Pairs per forward pass. On the laptop's CPU one pair at a time is the fastest (about 19 pairs a second against
 # 13 for batches of 32, since nothing is padded). On a GPU (Google Colab) batches are much faster. A score can
@@ -119,6 +128,31 @@ class CrossEncoder:
                 for i, score in zip(batch, self.model(**inputs).logits[:, 0].float().tolist()):
                     scores[i] = score
         return scores
+
+
+class OverlapReranker:
+    """The baseline reranker, without a model: a document's score is how many of the request's content words it
+    contains. The same interface as CrossEncoder, so rerank() treats both alike."""
+
+    device = device_name = 'cpu'
+    half = False
+
+    def n_truncated(self, pairs):
+        return 0
+
+    def score(self, pairs):
+        return [float(sum(word in set(words_of(document)) for word in content_words(request)))
+                for request, document in pairs]
+
+
+class MemoryCache:
+    """For the simple rerankers: computing a score is cheaper than a cache file."""
+
+    def __init__(self):
+        self.path, self.scores = None, {}
+
+    def add(self, new):
+        self.scores.update(new)
 
 
 class Cache:
@@ -180,12 +214,18 @@ def main():
 
     commit, dirty = git_state()
     setting = RERANKERS[args.reranker]
-    if args.split != 'train' and not setting['fixed_in_hypotheses']:
+    simple = setting['kind'] == 'simple'
+    if args.split != 'train' and not setting['fixed_in_hypotheses'] and not simple:
         sys.exit(f'{args.reranker} is not fixed in hypotheses.md, so it may only rerank train runs (development). '
                  'Write the reranker choice into hypotheses.md first, then set fixed_in_hypotheses.')
     source = run_name(args.run, args.split)
     name = f'{source}-rr{args.n}-{args.reranker}'
-    out_dir = os.path.join(ROOT, 'results', 'dev') if args.sample else os.path.dirname(os.path.abspath(args.run))
+    if args.sample:
+        out_dir = os.path.join(ROOT, 'results', 'dev')
+    elif simple:
+        out_dir = os.path.join(ROOT, 'results', 'exploratory')
+    else:
+        out_dir = os.path.dirname(os.path.abspath(args.run))
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, f'{name}_{args.split}.tsv')
 
@@ -200,8 +240,11 @@ def main():
         run = {qid: items for qid, items in run.items() if qid in sample}
     documents = load_documents()
 
-    reranker = CrossEncoder(setting)
-    cache = Cache(args.reranker, setting, reranker.device)
+    if simple:
+        reranker, cache = OverlapReranker(), MemoryCache()
+    else:
+        reranker = CrossEncoder(setting)
+        cache = Cache(args.reranker, setting, reranker.device)
     print(f'Reranking the top {args.n} of {len(run)} queries from {args.run} with {args.reranker} on '
           f'{reranker.device_name} ({len(cache.scores)} scores in the cache)')
     reranked, hits = rerank(run, requests, documents, args.n, reranker, cache)
@@ -228,11 +271,12 @@ def main():
             'set_sizes_file': os.path.relpath(source_sizes, ROOT) if os.path.isfile(source_sizes) else None,
             'reranker_alias': args.reranker, **{f'reranker_{k}': v for k, v in setting.items()},
             'reranker_input': 'request text as in the split (constraint sentence included) + document title and '
-                              f'text; pairs over {setting["max_tokens"]} tokens have the document cut, never the '
-                              'request',
+                              + ('text, whole' if simple else
+                                 f'text; pairs over {setting["max_tokens"]} tokens have the document cut, never the '
+                                 'request'),
             'device': reranker.device, 'device_name': reranker.device_name,
             'batch_size': BATCH[reranker.device], 'half_precision': reranker.half,
-            'cache_file': os.path.relpath(cache.path, ROOT),
+            'cache_file': os.path.relpath(cache.path, ROOT) if cache.path else None,
             'pairs_scored': n_pairs, 'pairs_from_cache': hits, 'pairs_truncated': n_truncated,
             'corpus': 'data/scifact.tsv', 'corpus_sha256': corpus_sha256(),
             'queries_sha256': file_sha256(queries_path(args.split)),
