@@ -38,12 +38,14 @@ MODELS = {
     # it). It always thinks first: the API refuses every setting that turns thinking off (tested 2026-12-06), and
     # the thought is written into the answer as <thought>...</thought>, which visible() removes. The thought counts
     # against the answer's token limit, so the limit is fixed high for every caller. The endpoint rejects seed.
-    'gemma-4-31b': {'model': 'gemma-4-31b-it',
-                    'base_url': 'https://generativelanguage.googleapis.com/v1beta/openai/',
-                    'api_key_env': 'GEMINI_API_KEY', 'version': '001', 'seed': False, 'min_interval': 2,
-                    'max_tokens': 8192,
-                    'description': 'Gemma 4 31B IT (open weights), thinking always on, temperature 0, Gemini API '
-                                   'free tier'},
+    # The 26B mixture of experts (about 4B parameters active per token), not the 31B: on 2026-12-06 the free tier
+    # answered every 31B call with 503 (high demand) for several minutes.
+    'gemma-4-26b-a4b': {'model': 'gemma-4-26b-a4b-it',
+                        'base_url': 'https://generativelanguage.googleapis.com/v1beta/openai/',
+                        'api_key_env': 'GEMINI_API_KEY', 'version': '001', 'seed': False, 'min_interval': 2,
+                        'max_tokens': 8192,
+                        'description': 'Gemma 4 26B A4B IT (open weights, mixture of experts), thinking always on, '
+                                       'temperature 0, Gemini API free tier'},
     # Paid (OpenAI). price: dollars per million (input, output) tokens, for the spending limits and the run record;
     # output includes hidden reasoning tokens. GPT-6 models accept temperature only with reasoning effort none.
     'gpt-6-sol': {'model': 'gpt-6-sol', 'base_url': 'https://api.openai.com/v1', 'api_key_env': 'OPENAI_API_KEY',
