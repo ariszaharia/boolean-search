@@ -159,19 +159,27 @@ def ranking_metrics(split, sets, relevant, qrels):
 # --- 4. The reranker ---
 
 def reranker_metrics(split, relevant, qrels):
+    """MedCPT against the baseline reranker (overlap: a plain sort by shared content words) on the same top 100."""
+    def ndcg(path):
+        return evaluate_run(read_run(path), qrels, ['nDCG@10'])['nDCG@10']
+
     rows = {}
     for system in ('B1', 'B3', 'E2', AGENT):
         first = read_run(os.path.join(RUNS, f'{system}_{split}.tsv'))
-        reranked = read_run(os.path.join(RUNS, f'{system}{RERANKED}_{split}.tsv'))
-        before = evaluate_run(first, qrels, ['nDCG@10'])['nDCG@10']
-        after = evaluate_run(reranked, qrels, ['nDCG@10'])['nDCG@10']
+        before = ndcg(os.path.join(RUNS, f'{system}_{split}.tsv'))
+        overlap = ndcg(os.path.join(OUT_DIR, f'{system}-rr{POOL}-overlap_{split}.tsv'))
+        medcpt = ndcg(os.path.join(RUNS, f'{system}{RERANKED}_{split}.tsv'))
         with_hit = [q for q in relevant if {d for d, _ in first.get(q, [])[:POOL]} & relevant[q]]
         rows[system] = {
             'ndcg10_before': mean(before[q] for q in relevant),
-            'ndcg10_after': mean(after[q] for q in relevant),
+            'ndcg10_overlap': mean(overlap[q] for q in relevant),
+            'ndcg10_after': mean(medcpt[q] for q in relevant),
+            'medcpt_minus_overlap': paired_bootstrap({q: medcpt[q] for q in relevant},
+                                                     {q: overlap[q] for q in relevant}),
             'pool_hit_share': len(with_hit) / len(relevant),
             'ndcg10_before_pool_hit': mean(before[q] for q in with_hit),
-            'ndcg10_after_pool_hit': mean(after[q] for q in with_hit),
+            'ndcg10_overlap_pool_hit': mean(overlap[q] for q in with_hit),
+            'ndcg10_after_pool_hit': mean(medcpt[q] for q in with_hit),
         }
     return rows
 
@@ -236,6 +244,10 @@ def number(x, digits=3):
     return str(x)
 
 
+def p_text(p):
+    return '< 0.001' if p < 0.001 else f'{p:.3f}'
+
+
 def table(header, rows):
     lines = ['| ' + ' | '.join(header) + ' |', '|' + '---|' * len(header)]
     lines += ['| ' + ' | '.join(number(c) for c in row) + ' |' for row in rows]
@@ -270,10 +282,17 @@ def markdown(report):
                 table(['system', 'relevant docs in the set', 'in its top 100', 'cut below 100'],
                       [[s, c['relevant_in_set'], c['relevant_in_top100'], c['cut_below_100']]
                        for s, c in g['cut'].items()])]
-        out += ['', '### 4. The reranker (MedCPT, top 100)', '',
-                table(['system', 'nDCG@10 before', 'after', 'pool has a relevant doc',
-                       'before, those claims', 'after, those claims'],
-                      [[s, m['ndcg10_before'], m['ndcg10_after'], m['pool_hit_share'], m['ndcg10_before_pool_hit'],
+        out += ['', '### 4. The reranker (top 100): MedCPT against a plain sort by shared words', '',
+                'nDCG@10 of the first stage, of the same top 100 sorted by how many of the claim\'s content words '
+                'each abstract contains (overlap, the baseline reranker), and reranked by MedCPT.', '',
+                table(['system', 'no reranker', 'overlap', 'MedCPT', 'MedCPT - overlap [95% CI]', 'p'],
+                      [[s, m['ndcg10_before'], m['ndcg10_overlap'], m['ndcg10_after'],
+                        f'{m["medcpt_minus_overlap"]["mean_diff"]:+.3f} [{m["medcpt_minus_overlap"]["ci_low"]:+.3f}, '
+                        f'{m["medcpt_minus_overlap"]["ci_high"]:+.3f}]', p_text(m['medcpt_minus_overlap']['p_value'])]
+                       for s, m in r['reranker'].items()]), '',
+                'Only the claims whose top 100 contains a relevant abstract (the reranker\'s own quality):', '',
+                table(['system', 'share of claims', 'no reranker', 'overlap', 'MedCPT'],
+                      [[s, m['pool_hit_share'], m['ndcg10_before_pool_hit'], m['ndcg10_overlap_pool_hit'],
                         m['ndcg10_after_pool_hit']] for s, m in r['reranker'].items()])]
         a = r['agent']
         out += ['', '### 5. The search agent (10 calls)', '',

@@ -29,14 +29,25 @@ On the 113 claims whose E1 set contains a relevant document: nDCG@10 BM25 0.941,
 | E1 | 123 | 123 | 0 |
 | E2 | 224 | 223 | 1 |
 
-### 4. The reranker (MedCPT, top 100)
+### 4. The reranker (top 100): MedCPT against a plain sort by shared words
 
-| system | nDCG@10 before | after | pool has a relevant doc | before, those claims | after, those claims |
+nDCG@10 of the first stage, of the same top 100 sorted by how many of the claim's content words each abstract contains (overlap, the baseline reranker), and reranked by MedCPT.
+
+| system | no reranker | overlap | MedCPT | MedCPT - overlap [95% CI] | p |
 |---|---|---|---|---|---|
-| B1 | 0.683 | 0.787 | 0.933 | 0.732 | 0.844 |
-| B3 | 0.643 | 0.751 | 0.893 | 0.719 | 0.841 |
-| E2 | 0.581 | 0.635 | 0.697 | 0.834 | 0.911 |
-| E4-b10-gpt-6-luna | 0.725 | 0.741 | 0.827 | 0.877 | 0.896 |
+| B1 | 0.683 | 0.605 | 0.787 | +0.182 [+0.146, +0.219] | < 0.001 |
+| B3 | 0.643 | 0.617 | 0.751 | +0.134 [+0.103, +0.165] | < 0.001 |
+| E2 | 0.581 | 0.592 | 0.635 | +0.042 [+0.024, +0.062] | < 0.001 |
+| E4-b10-gpt-6-luna | 0.725 | 0.704 | 0.741 | +0.037 [+0.016, +0.058] | < 0.001 |
+
+Only the claims whose top 100 contains a relevant abstract (the reranker's own quality):
+
+| system | share of claims | no reranker | overlap | MedCPT |
+|---|---|---|---|---|
+| B1 | 0.933 | 0.732 | 0.648 | 0.844 |
+| B3 | 0.893 | 0.719 | 0.691 | 0.841 |
+| E2 | 0.697 | 0.834 | 0.850 | 0.911 |
+| E4-b10-gpt-6-luna | 0.827 | 0.877 | 0.851 | 0.896 |
 
 ### 5. The search agent (10 calls)
 
@@ -83,14 +94,25 @@ On the 43 claims whose E1 set contains a relevant document: nDCG@10 BM25 0.941, 
 | E1 | 48 | 48 | 0 |
 | E2 | 77 | 76 | 1 |
 
-### 4. The reranker (MedCPT, top 100)
+### 4. The reranker (top 100): MedCPT against a plain sort by shared words
 
-| system | nDCG@10 before | after | pool has a relevant doc | before, those claims | after, those claims |
+nDCG@10 of the first stage, of the same top 100 sorted by how many of the claim's content words each abstract contains (overlap, the baseline reranker), and reranked by MedCPT.
+
+| system | no reranker | overlap | MedCPT | MedCPT - overlap [95% CI] | p |
 |---|---|---|---|---|---|
-| B1 | 0.630 | 0.704 | 0.870 | 0.724 | 0.809 |
-| B3 | 0.599 | 0.725 | 0.890 | 0.673 | 0.815 |
-| E2 | 0.597 | 0.636 | 0.700 | 0.853 | 0.908 |
-| E4-b10-gpt-6-luna | 0.705 | 0.695 | 0.820 | 0.859 | 0.848 |
+| B1 | 0.630 | 0.479 | 0.704 | +0.225 [+0.160, +0.294] | < 0.001 |
+| B3 | 0.599 | 0.523 | 0.725 | +0.203 [+0.137, +0.271] | < 0.001 |
+| E2 | 0.597 | 0.595 | 0.636 | +0.041 [+0.005, +0.083] | 0.038 |
+| E4-b10-gpt-6-luna | 0.705 | 0.663 | 0.695 | +0.032 [-0.003, +0.067] | 0.068 |
+
+Only the claims whose top 100 contains a relevant abstract (the reranker's own quality):
+
+| system | share of claims | no reranker | overlap | MedCPT |
+|---|---|---|---|---|
+| B1 | 0.870 | 0.724 | 0.551 | 0.809 |
+| B3 | 0.890 | 0.673 | 0.587 | 0.815 |
+| E2 | 0.700 | 0.853 | 0.850 | 0.908 |
+| E4-b10-gpt-6-luna | 0.820 | 0.859 | 0.809 | 0.848 |
 
 ### 5. The search agent (10 calls)
 

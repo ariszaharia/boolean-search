@@ -551,3 +551,11 @@ results/exploratory/components.md / .json. Test split (targeted in the file):
 - Agent: 5.2 calls, 2.9 searches per claim; 4% of searches fail to parse, 26% return nothing; it stops by itself
   on 261 of 300. It sees 79% of the relevant abstracts. As a relevance judge (its grades vs the qrels): grade >= 2
   has precision 0.55 and recall 0.82; grade 3 precision 0.74, recall 0.54. Only 5 relevant abstracts got grade 0.
+- Baseline reranker (supervisor, earlier message: "a baseline reranker, something incredibly simple, a plain
+  sort"; first misread as "MedCPT on the baselines", which was already done). `rerank.py --reranker overlap`:
+  the same top 100 as MedCPT, sorted by how many of the claim's content words each abstract contains (ties keep
+  the first-stage order); results/exploratory/*-rr100-overlap_*. Test, nDCG@10 none / overlap / MedCPT:
+  B1 0.683 / 0.605 / 0.787, B3 0.643 / 0.617 / 0.751, E2 0.581 / 0.592 / 0.635, agent 0.725 / 0.704 / 0.741;
+  MedCPT minus overlap significant for all four (B1 +0.18, B3 +0.13, E2 +0.04, agent +0.04). Reading: a plain
+  sort is worse than the first stage's own order (except for E2's small sets), so MedCPT's gain is the model's,
+  not the effect of reordering. Targeted: the same pattern (agent: +0.03, p 0.07).
