@@ -336,3 +336,16 @@ Format: date, what changed, why, what the original text said.
   Freeze, 2026-10-27: Aris reviewed all 100 drafted queries and accepted them without changes. The set
   (data/targeted/queries.tsv, rules.tsv, qrels.tsv; 22 skips, 25 paraphrases) is frozen in the commit that adds
   this line, before any system has run on it. From here on, changes to the set go under Deviations.
+
+- 2026-12-22, a second planner and agent model, open weights (exploratory). What changed: E1, E2 and E4 are also
+  run with DeepSeek V4.1 Flash 1214 (open weights, MIT license; through OpenRouter, pinned to DeepSeek's own
+  endpoint with no fallback; thinking off and temperature 0, as for GPT-6 Luna; api/llm.py alias
+  deepseek-v4.1-flash). Why: an advisor (not the thesis supervisor) suggested an open model instead of GPT-6, so
+  the results do not rest on one closed model. What the text says and keeps saying: the planner and agent model
+  of every confirmatory test is GPT-6 Luna; all verdicts stay Luna's. The DeepSeek runs are exploratory: they
+  report whether the findings hold with an open model and are never used to change a verdict.
+  Before the full runs, a development check on the same train claims as Luna (prompt v4 and agent v2 unchanged):
+  nDCG@10 E1 0.313 vs Luna 0.268 and E2 0.440 vs 0.604 (parts a+b, 60 claims; DeepSeek's relaxation mostly
+  adds synonyms instead of dropping a concept, 15 sets stay empty vs 4); E4 at budgets 3/5/10 0.804/0.825/0.854
+  vs Luna 0.659/0.801/0.792 (part c, 30 claims; 8.0 calls per claim vs 5.3). Cost $0.025. The prompts were
+  developed with Luna and other models, never with DeepSeek, which may favour Luna.

@@ -19,7 +19,7 @@ import re
 import sys
 
 from common import RESULTS, ROOT, RUNS, bm25_searcher, load_documents, load_queries, words_of, write_json
-from llm import LLM, TOTAL_SPEND_LIMIT
+from llm import LLM
 
 MODEL = 'gpt-6-luna'
 MATCH = 0.7
@@ -64,7 +64,7 @@ def main():
     from harness.run_io import read_run
 
     qrels = load_qrels(args.split)
-    llm = LLM(MODEL, hashlib.sha256(PROMPT.encode('utf-8')).hexdigest(), 1, args.max_cost, TOTAL_SPEND_LIMIT,
+    llm = LLM(MODEL, hashlib.sha256(PROMPT.encode('utf-8')).hexdigest(), 1, args.max_cost,
               max_tokens=100)
     rows = probe(load_queries(args.split), qrels, llm)
     print(llm.summary())

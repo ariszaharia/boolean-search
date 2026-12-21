@@ -30,9 +30,11 @@ import engine
 from common import K, K1, B, RESULTS, ROOT, corpus_sha256, file_sha256, git_state, load_queries, queries_path, \
     write_json
 from dev_sample import SAMPLE_SEED, dev_sample
-from llm import DEFAULT_MAX_COST, DEV_SPEND_LIMIT, LLM, MODELS, TOTAL_SPEND_LIMIT
+from llm import DEFAULT_MAX_COST, LLM, MODELS
 from planner import (EXAMPLE_CLAIMS, MAX_RELAX_ROUNDS, MAX_RETRIES, RELAX_MESSAGE, SYSTEM_PROMPT, base_messages, plan,
                      prompt_sha256, relax)
+
+CONFIRMATORY_MODEL = 'gpt-6-luna'   # the planner of every confirmatory run (hypotheses.md); its runs keep plain names
 
 
 def read_ranked(path):
@@ -104,13 +106,15 @@ def main():
             raise SystemExit(f'prompt examples {inside} are inside this development part; pick examples elsewhere')
     out_dir = os.path.join(RESULTS, 'dev' if args.sample else 'runs')
     os.makedirs(out_dir, exist_ok=True)
-    # Development runs of another model get its alias in the name, so they do not overwrite the default model's.
-    other = args.sample and args.model != ap.get_default('model')
+    # Runs of another model get its alias in the name, so they do not overwrite the plain ones: the default model's
+    # in development, the confirmatory model's (CONFIRMATORY_MODEL) in full runs.
+    plain = ap.get_default('model') if args.sample else CONFIRMATORY_MODEL
+    other = args.model != plain
     name = f'{args.system}-{args.model}_{args.split}' if other else f'{args.system}_{args.split}'
     out_path = os.path.join(out_dir, f'{name}.tsv')
 
     llm = LLM(args.model, prompt_sha256(), len(base_messages()), args.max_cost,
-              DEV_SPEND_LIMIT if args.sample else TOTAL_SPEND_LIMIT)
+              development=bool(args.sample))
     print(f'{args.system}: {len(queries)} requests, model {args.model} ({MODELS[args.model]["description"]})')
     e1, conversations = plan([(qid, text) for qid, text, _ in queries], llm)
     retried = sum(1 for r in e1.values() if len(r['attempts']) > 1)

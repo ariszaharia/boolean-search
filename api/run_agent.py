@@ -22,7 +22,7 @@ from agent import (AGENT_PROMPT, ANSWER_TOKENS, MAX_JUDGED, RANKING, SHOW_N, SNI
                    search_agent)
 from common import RESULTS, ROOT, corpus_sha256, file_sha256, git_state, load_queries, queries_path, write_json
 from dev_sample import SAMPLE_SEED, dev_sample
-from llm import DEV_SPEND_LIMIT, LLM, MODELS, TOTAL_SPEND_LIMIT
+from llm import LLM, MODELS
 
 
 def write_runs(sessions, queries, budgets, out_dir, model, split):
@@ -97,7 +97,7 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     stem = f'E4-{args.model}_{args.split}'
 
-    llm = LLM(args.model, prompt_sha256(), 1, args.max_cost, DEV_SPEND_LIMIT if args.sample else TOTAL_SPEND_LIMIT,
+    llm = LLM(args.model, prompt_sha256(), 1, args.max_cost, development=bool(args.sample),
               max_tokens=ANSWER_TOKENS)
     print(f'E4: {len(queries)} requests, model {args.model}, up to {args.budget} calls each')
     try:

@@ -3,12 +3,13 @@ The language models: which ones exist, how each is pinned, and a client that cac
 spending too much.
 
   - Every model is reached through the OpenAI-style chat API (the openai package): OpenAI itself, Google's
-    OpenAI-compatible endpoint, and Ollama on this laptop.
+    OpenAI-compatible endpoint, OpenRouter (open-weights models, paid), and Ollama on this laptop.
   - Every call is cached in results/llm_cache/<alias>.jsonl, one JSON object per line: the key, the messages after
     the shared prompt, the answer, token counts, cost and time. The cache is also the log of every call and of the
     money spent; rerunning with the same settings costs nothing and gives the same answers.
   - Before any call the model is checked against its pinned version (free requests): the Ollama digest, Google's
-    version string, or OpenAI's id with its creation time (OpenAI lists no dated snapshot for GPT-6 models).
+    version string, OpenAI's id with its creation time (OpenAI lists no dated snapshot for GPT-6 models), or
+    OpenRouter's dated model id served by the pinned provider.
 """
 import datetime
 import hashlib
@@ -50,25 +51,38 @@ MODELS = {
     # output includes hidden reasoning tokens. GPT-6 models accept temperature only with reasoning effort none.
     'gpt-6-sol': {'model': 'gpt-6-sol', 'base_url': 'https://api.openai.com/v1', 'api_key_env': 'OPENAI_API_KEY',
                   'version': 'gpt-6-sol created 1789405937', 'params': {'reasoning_effort': 'none'},
-                  'price': (2.0, 10.0), 'max_tokens_param': 'max_completion_tokens',
+                  'price': (2.0, 10.0), 'account': 'openai', 'max_tokens_param': 'max_completion_tokens',
                   'description': 'OpenAI GPT-6 Sol, reasoning effort none, temperature 0'},
     # The small, cheap model of the same family (third-party price listings, 2026-11-14: 20x below Sol).
     'gpt-6-luna': {'model': 'gpt-6-luna', 'base_url': 'https://api.openai.com/v1', 'api_key_env': 'OPENAI_API_KEY',
                    'version': 'gpt-6-luna created 1789406102', 'params': {'reasoning_effort': 'none'},
-                   'price': (0.10, 0.50), 'max_tokens_param': 'max_completion_tokens',
+                   'price': (0.10, 0.50), 'account': 'openai', 'max_tokens_param': 'max_completion_tokens',
                    'description': 'OpenAI GPT-6 Luna, reasoning effort none, temperature 0'},
+    # Open weights (MIT license), paid through OpenRouter; suggested by an advisor (an open model next to GPT-6
+    # Luna). The id carries a date, so the weights do not change under it. OpenRouter sends a request to one of many
+    # providers, some serving compressed (fp8/fp4) weights: the request is pinned to DeepSeek's own endpoint with no
+    # fallback. Thinking is turned off, as for Luna (reasoning effort none). DeepSeek's endpoint takes no seed.
+    # The price is DeepSeek's endpoint on OpenRouter (2026-12-22); the cost logged is the one OpenRouter reports.
+    'deepseek-v4.1-flash': {'model': 'deepseek/deepseek-v4.1-flash-1214', 'base_url': 'https://openrouter.ai/api/v1',
+                            'api_key_env': 'OPENROUTER_API_KEY', 'provider': 'deepseek',
+                            'version': 'deepseek/deepseek-v4.1-flash-1214 via deepseek', 'seed': False,
+                            'params': {'extra_body': {'provider': {'only': ['deepseek'], 'allow_fallbacks': False},
+                                                      'reasoning': {'enabled': False}}},
+                            'price': (0.15, 0.60), 'account': 'openrouter',
+                            'description': 'DeepSeek V4.1 Flash 1214 (open weights), thinking off, temperature 0, '
+                                           "through OpenRouter, DeepSeek's own endpoint"},
 }
 TEMPERATURE = 0
 SEED = 1
 MAX_TOKENS = 200            # the planner's answer limit; the agent and the leakage probe pass their own
 CACHE_DIR = os.path.join(ROOT, 'results', 'llm_cache')
 
-# Spending (Aris's prepaid credit: $5). A run stops before a call once it has spent max_cost (default
-# DEFAULT_MAX_COST), or once everything ever logged reaches its limit: DEV_SPEND_LIMIT for development runs (so
-# the rest stays for the confirmatory runs), TOTAL_SPEND_LIMIT otherwise.
+# Spending (Aris's prepaid credit: $5 at OpenAI, $10 at OpenRouter). A run stops before a call once it has spent
+# max_cost (default DEFAULT_MAX_COST), or once everything ever logged on the model's account reaches the account's
+# limit: the development limit for development runs (so the rest stays for the full runs), the total otherwise.
 DEFAULT_MAX_COST = 1.0
-DEV_SPEND_LIMIT = 1.80
-TOTAL_SPEND_LIMIT = 4.90
+SPEND_LIMITS = {'openai': {'development': 1.80, 'total': 4.90},
+                'openrouter': {'development': 1.00, 'total': 9.50}}
 RATE_LIMIT_WAITS = [30, 60, 120]   # seconds to wait after each 429 before giving up (a daily limit does not clear)
 BUSY_WAITS = [30, 60, 120, 300, 600]   # seconds to wait after each 503 (the free tier's "high demand")
 THOUGHT = re.compile(r'<thought>.*?(</thought>|$)', re.DOTALL)
@@ -111,6 +125,14 @@ def check_version(alias):
         info = get_json('https://generativelanguage.googleapis.com/v1beta/models/' + config['model'],
                         {'x-goog-api-key': os.environ[config['api_key_env']]})
         found = info.get('version')
+    elif url.startswith('https://openrouter.ai/'):
+        try:
+            info = get_json(f'https://openrouter.ai/api/v1/models/{config["model"]}/endpoints')['data']
+        except urllib.error.HTTPError as e:
+            raise SystemExit(f'{config["model"]}: OpenRouter does not list this model id (HTTP {e.code}).')
+        providers = {endpoint['tag'] for endpoint in info['endpoints']}
+        found = f'{info["id"]} via {config["provider"]}' if config['provider'] in providers else \
+            f'{info["id"]} without the {config["provider"]} endpoint'
     elif 'localhost:11434' in url:
         tags = get_json('http://localhost:11434/api/tags')
         found = {m['name']: m['digest'] for m in tags['models']}.get(config['model'])
@@ -121,11 +143,14 @@ def check_version(alias):
                          f'Do not run with another model; pin the new one first.')
 
 
-def logged_spending():
-    """Dollars of every call ever logged, over all cache files."""
+def logged_spending(account):
+    """Dollars of every call ever logged on one account, over the cache files of its models."""
     total = 0.0
-    for name in os.listdir(CACHE_DIR) if os.path.isdir(CACHE_DIR) else []:
-        with open(os.path.join(CACHE_DIR, name), encoding='utf-8') as f:
+    for alias, config in MODELS.items():
+        path = os.path.join(CACHE_DIR, f'{alias}.jsonl')
+        if config.get('account') != account or not os.path.isfile(path):
+            continue
+        with open(path, encoding='utf-8') as f:
             total += sum(json.loads(line).get('cost_usd') or 0 for line in f if line.strip())
     return total
 
@@ -137,13 +162,15 @@ class LLM:
     prompt_hash and prompt_len describe the caller's shared prompt (its fingerprint, and how many messages of every
     conversation it is): the log keeps only the messages after it."""
 
-    def __init__(self, alias, prompt_hash, prompt_len, max_cost=None, spend_limit=TOTAL_SPEND_LIMIT, max_tokens=None):
+    def __init__(self, alias, prompt_hash, prompt_len, max_cost=None, development=False, max_tokens=None):
         self.alias, self.config = alias, MODELS[alias]
         self.prompt_hash, self.prompt_len = prompt_hash, prompt_len
         self.settings = request_settings(alias, max_tokens)
         self.max_cost = max_cost if max_cost is not None else DEFAULT_MAX_COST
-        self.spend_limit = spend_limit
-        self.spent_before = logged_spending()
+        account = self.config.get('account')
+        if account:
+            self.spend_limit = SPEND_LIMITS[account]['development' if development else 'total']
+            self.spent_before = logged_spending(account)
         self.calls = self.cache_hits = 0
         self.cost, self.prompt_tokens, self.completion_tokens = 0.0, 0, 0
         self.last_call = 0.0
@@ -182,8 +209,12 @@ class LLM:
             details = getattr(r.usage, 'completion_tokens_details', None)
             entry['reasoning_tokens'] = getattr(details, 'reasoning_tokens', None)
             entry['served_model'] = getattr(r, 'model', None)
+            if getattr(r, 'provider', None):
+                entry['served_provider'] = r.provider
             price_in, price_out = self.config['price']
-            entry['cost_usd'] = (r.usage.prompt_tokens * price_in + r.usage.completion_tokens * price_out) / 1e6
+            reported = getattr(r.usage, 'cost', None)   # OpenRouter reports what the call cost; OpenAI does not
+            entry['cost_usd'] = reported if reported is not None else \
+                (r.usage.prompt_tokens * price_in + r.usage.completion_tokens * price_out) / 1e6
             self.cost += entry['cost_usd']
             self.prompt_tokens += r.usage.prompt_tokens
             self.completion_tokens += r.usage.completion_tokens
@@ -200,8 +231,9 @@ class LLM:
                 raise SystemExit(f'Cost cap reached: about ${self.cost:.3f} spent in this run ({self.calls} calls, '
                                  f'cap ${self.max_cost:.2f}). The calls are cached; rerun with a higher --max-cost.')
             if self.spent_before + self.cost >= self.spend_limit:
-                raise SystemExit(f'Spending limit reached: about ${self.spent_before + self.cost:.3f} logged in total '
-                                 f'(limit ${self.spend_limit:.2f}). Stopped before the next call; the calls are cached.')
+                raise SystemExit(f'Spending limit reached: about ${self.spent_before + self.cost:.3f} logged on the '
+                                 f'{self.config["account"]} account (limit ${self.spend_limit:.2f}). Stopped before '
+                                 f'the next call; the calls are cached.')
         rate_waits, busy_waits = list(RATE_LIMIT_WAITS), list(BUSY_WAITS)
         while True:
             pause = self.config.get('min_interval', 0) - (time.monotonic() - self.last_call)
