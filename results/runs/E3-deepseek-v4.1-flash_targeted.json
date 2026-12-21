@@ -1,0 +1,14 @@
+{
+ "system": "E3",
+ "split": "targeted",
+ "what": "E1 queries ranked by SSR (C = 42)",
+ "e1_plans": "results\\runs\\E1-deepseek-v4.1-flash_targeted_plans.jsonl",
+ "n_queries": 100,
+ "k": 100,
+ "ranking": "ssr",
+ "corpus_sha256": "8003e6c7fb02dff96092f38bab07d26aa625f066f7c3b1fbfcd78fa50d35b723",
+ "engine_binary": "cpp\\build\\boolean_cli.exe",
+ "git_commit": "c760f557c2318192b7b3db5a37214e49f6df0c43",
+ "git_dirty": false,
+ "run_at": "2026-12-22T01:50:02"
+}
