@@ -596,3 +596,11 @@ agent sessions of every model), BM25 and SSR, top 100,000 -> run, sizes and fail
 MS MARCO subsets. Memory now 0.76 GB per million; the whole collection (8,841,823 passages): peak 5.4 GB (BM25),
 5.7 GB (SSR), about 3 minutes to build the index and run 10 queries. So MS MARCO v1 runs on the laptop with the
 engine itself (phrases and SSR included).
+- Bug found on MS MARCO V2.1, fixed: the corpus was opened in text mode, and on Windows text mode ends a file at
+  the first Ctrl-Z byte (0x1A), which some V2.1 segments contain: the engine silently loaded 1,123,555 of 3,757,727
+  segments. Now read in binary mode (the Windows '\r' was already removed). SciFact and MS MARCO v1 contain no
+  0x1A, so no earlier result changed; rechecked: the 8,452 queries (BM25, SSR) and why-not byte-identical.
+- V2.1 (the paper's collection, 113.5M segments, 26.9 GB tar): a sample of 2 of its ~60 files (3,757,727
+  segments, 178 words each on average; first 1 GB of the tar, in msmarco_data/v21) peaks at 5.64 GB, about
+  1.5 GB per million segments: about 170-200 GB for the whole collection. Options: a VM with 256 GB RAM, or the
+  laptop with an on-disk, sharded index with compressed positions (about 4 days of work). Waits for the advisor.

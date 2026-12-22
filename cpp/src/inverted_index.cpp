@@ -45,7 +45,10 @@ void InvertedIndex::add_document(int doc_id, const std::string& text) {
 }
 
 int InvertedIndex::load_tsv(const std::string& path) {
-    std::ifstream in(path);
+    // Binary mode: in text mode, Windows ends the file at the first Ctrl-Z byte (0x1A), which some MS MARCO V2.1
+    // segments contain, and the rest of the corpus was silently dropped. The '\r' of a Windows line end is removed
+    // below, so SciFact reads the same either way.
+    std::ifstream in(path, std::ios::binary);
     if (!in) return -1;
     std::string line;
     int loaded = 0;
