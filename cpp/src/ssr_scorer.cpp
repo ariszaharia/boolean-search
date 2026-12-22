@@ -27,18 +27,18 @@ std::vector<Interval> SSRScorer::minimal(std::vector<Interval> candidates) {
 
 std::vector<Interval> SSRScorer::words_intervals(const std::vector<std::string>& words, int doc_id) const {
     if (words.empty()) return {};
-    std::vector<const std::vector<int>*> pos;
+    std::vector<PositionSpan> pos;
     for (const std::string& w : words) {
-        const std::vector<int>* p = index.positions(w, doc_id);
-        if (p == nullptr) return {};
+        PositionSpan p = index.positions(w, doc_id);
+        if (p.empty()) return {};
         pos.push_back(p);
     }
     std::vector<Interval> out;
     const int n = static_cast<int>(words.size());
-    for (int start : *pos[0]) {
+    for (int start : pos[0]) {
         bool all = true;
         for (int i = 1; i < n && all; ++i) {
-            all = std::binary_search(pos[i]->begin(), pos[i]->end(), start + i);
+            all = std::binary_search(pos[i].begin(), pos[i].end(), start + i);
         }
         if (all) out.push_back({start, start + n - 1});
     }

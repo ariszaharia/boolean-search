@@ -583,3 +583,16 @@ other models, never with DeepSeek. MedCPT ran on the laptop's CPU (small pools),
   makes up for it with more attempts (8.6 calls per claim), which E2 (at most two relaxation rounds) cannot.
 - Still to ask the advisor (after the winter holidays): DeepSeek as a replacement of Luna or as this check; and
   which MS MARCO.
+
+## Engine memory, 2026-12-22 (for MS MARCO)
+Scaling test on MS MARCO v1 passages (downloaded to C:\Users\Aris\Desktop\msmarco_data, outside the repo): the
+engine as it was needed 2.53 GB per million passages (about 22 GB for all 8.8 million; the laptop has 14 GB). The
+cost was one object per (word, document) pair with its own array of positions, plus the document texts, which
+nothing in the engine reads. Now (cpp/include/types.hpp, inverted_index.cpp): each word keeps three flat arrays
+(doc ids, ends, positions); no texts; document lengths in a sorted array; index file format version 4. Checked
+identical to the previous build (compiled from git): all 8,452 distinct Boolean queries ever written (plans and
+agent sessions of every model), BM25 and SSR, top 100,000 -> run, sizes and failures byte-identical; why-not on
+3,000 random (document, query) pairs identical; the 6 test suites pass; identical outputs on 100k/300k/1M
+MS MARCO subsets. Memory now 0.76 GB per million; the whole collection (8,841,823 passages): peak 5.4 GB (BM25),
+5.7 GB (SSR), about 3 minutes to build the index and run 10 queries. So MS MARCO v1 runs on the laptop with the
+engine itself (phrases and SSR included).

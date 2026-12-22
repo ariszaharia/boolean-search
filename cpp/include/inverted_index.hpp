@@ -1,7 +1,8 @@
 #pragma once
 // The engine's index: for every word, the documents that contain it and the positions where it occurs. It answers
 // Boolean queries (search), explains why a document is or is not in a query's result (explain), and is saved to and
-// loaded from disk (save, load).
+// loaded from disk (save, load). It keeps no document texts (nothing in the engine reads them; the Python side
+// reads data/scifact.tsv itself), only each document's length.
 //
 // Query language (prefix notation):
 //   (^ A B ...)   AND: documents that contain all of A, B, ...
@@ -13,6 +14,7 @@
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 #include "tokenizer.hpp"
 #include "types.hpp"
@@ -69,7 +71,6 @@ public:
     static std::string render(const Explanation& explanation);
 
     // --- Statistics (for BM25 and SSR) ---
-    const std::string& get_document(int doc_id) const;
     int get_total_docs() const;
     double get_avg_doc_length() const;
     int get_doc_length(int doc_id) const;
@@ -77,17 +78,17 @@ public:
     int get_term_frequency(const std::string& term, int doc_id) const;   // how often a document contains it
     // How many times the words occur one after another in a document.
     int phrase_frequency(const std::vector<std::string>& tokens, int doc_id) const;
-    // The positions (word numbers, from 0) of one token in one document, or nullptr if it does not occur there.
-    const std::vector<int>* positions(const std::string& token, int doc_id) const;
+    // The positions (word numbers, from 0) of one token in one document; empty if it does not occur there.
+    PositionSpan positions(const std::string& token, int doc_id) const;
 
     // --- On disk ---
     void save(const std::string& path) const;
     void load(const std::string& path);
 
 private:
-    std::unordered_map<std::string, std::vector<Posting>> index;   // word -> postings, sorted by doc id
-    std::unordered_map<int, std::string> documents;
-    std::unordered_map<int, int> doc_lengths;                       // in words
+    std::unordered_map<std::string, PostingList> index;   // word -> its documents and positions
+    std::vector<int> doc_ids;                              // every document, increasing
+    std::vector<int> doc_lengths;                          // in words, doc_lengths[i] of doc_ids[i]
     double total_length = 0.0;                                      // sum of all document lengths
     int total_docs = 0;
     int last_doc_id = 0;
@@ -98,7 +99,10 @@ private:
     std::vector<int> evaluate_ast(const QueryNode& node) const;
     std::vector<int> documents_with_word(const std::string& word) const;
     std::vector<int> evaluate_phrase(const std::vector<std::string>& tokens) const;
-    const Posting* find_posting(const std::string& token, int doc_id) const;
+    // Where one document is in a word's list: the word's list and the document's place in it (list null if the word
+    // is not in the document).
+    std::pair<const PostingList*, size_t> find_posting(const std::string& token, int doc_id) const;
+    bool has_document(int doc_id) const;
     Explanation explain_node(const QueryNode& node, int doc_id) const;
     Explanation explain_phrase(const std::string& part, const std::vector<std::string>& tokens, int doc_id) const;
 

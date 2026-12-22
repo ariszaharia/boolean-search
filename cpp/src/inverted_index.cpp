@@ -22,18 +22,24 @@ void InvertedIndex::add_document(int doc_id, const std::string& text) {
     }
     last_doc_id = doc_id;
     has_documents = true;
-    documents[doc_id] = text;
 
     std::vector<std::string> tokens = tokenizer.tokenize(text);
     std::unordered_map<std::string, std::vector<int>> word_positions;
     for (int pos = 0; pos < static_cast<int>(tokens.size()); ++pos) {
         word_positions[tokens[pos]].push_back(pos);
     }
-    // Documents arrive in increasing id order, so every posting list stays sorted by doc id.
+    // Documents arrive in increasing id order, so every word's list stays sorted by doc id.
     for (const auto& [word, positions] : word_positions) {
-        index[word].push_back({doc_id, static_cast<int>(positions.size()), positions});
+        PostingList& list = index[word];
+        list.doc_ids.push_back(doc_id);
+        list.positions.insert(list.positions.end(), positions.begin(), positions.end());
+        if (list.positions.size() > UINT32_MAX) {
+            throw std::length_error("InvertedIndex::add_document: too many positions for the word '" + word + "'");
+        }
+        list.ends.push_back(static_cast<uint32_t>(list.positions.size()));
     }
-    doc_lengths[doc_id] = static_cast<int>(tokens.size());
+    doc_ids.push_back(doc_id);
+    doc_lengths.push_back(static_cast<int>(tokens.size()));
     total_length += tokens.size();
     total_docs++;
 }
@@ -50,6 +56,14 @@ int InvertedIndex::load_tsv(const std::string& path) {
         add_document(std::stoi(line.substr(0, tab)), line.substr(tab + 1));
         loaded++;
     }
+    // The arrays grew by doubling; give back the unused room (up to half of each array on a large corpus).
+    for (auto& [word, list] : index) {
+        list.doc_ids.shrink_to_fit();
+        list.ends.shrink_to_fit();
+        list.positions.shrink_to_fit();
+    }
+    doc_ids.shrink_to_fit();
+    doc_lengths.shrink_to_fit();
     return loaded;
 }
 
@@ -218,10 +232,7 @@ std::vector<int> InvertedIndex::evaluate_ast(const QueryNode& node) const {
 std::vector<int> InvertedIndex::documents_with_word(const std::string& word) const {
     auto it = index.find(word);
     if (it == index.end()) return {};
-    std::vector<int> doc_ids;
-    doc_ids.reserve(it->second.size());
-    for (const Posting& p : it->second) doc_ids.push_back(p.doc_id);
-    return doc_ids;
+    return it->second.doc_ids;
 }
 
 std::vector<int> InvertedIndex::evaluate_phrase(const std::vector<std::string>& tokens) const {
@@ -231,31 +242,38 @@ std::vector<int> InvertedIndex::evaluate_phrase(const std::vector<std::string>& 
 
     // For each candidate document, the positions where the phrase so far ends.
     std::unordered_map<int, std::vector<int>> candidates;
-    for (const Posting& p : first->second) candidates[p.doc_id] = p.positions;
+    const PostingList& first_list = first->second;
+    for (size_t d = 0; d < first_list.doc_ids.size(); ++d) {
+        candidates[first_list.doc_ids[d]] = std::vector<int>(first_list.positions.begin() + first_list.start(d),
+                                                             first_list.positions.begin() + first_list.ends[d]);
+    }
 
     for (size_t i = 1; i < tokens.size(); ++i) {
         auto next = index.find(tokens[i]);
         if (next == index.end()) return {};
+        const PostingList& list = next->second;
         std::unordered_map<int, std::vector<int>> still_matching;
-        for (const Posting& p : next->second) {
-            auto candidate = candidates.find(p.doc_id);
+        for (size_t d = 0; d < list.doc_ids.size(); ++d) {
+            auto candidate = candidates.find(list.doc_ids[d]);
             if (candidate == candidates.end()) continue;
             // The positions of word i that come right after an end of the phrase so far.
             const std::vector<int>& ends = candidate->second;
+            const int* positions = list.positions.data() + list.start(d);
+            const size_t n_positions = static_cast<size_t>(list.frequency(d));
             std::vector<int> new_ends;
             size_t e = 0, n = 0;
-            while (e < ends.size() && n < p.positions.size()) {
-                if (ends[e] + 1 == p.positions[n]) {
-                    new_ends.push_back(p.positions[n]);
+            while (e < ends.size() && n < n_positions) {
+                if (ends[e] + 1 == positions[n]) {
+                    new_ends.push_back(positions[n]);
                     e++;
                     n++;
-                } else if (ends[e] + 1 < p.positions[n]) {
+                } else if (ends[e] + 1 < positions[n]) {
                     e++;
                 } else {
                     n++;
                 }
             }
-            if (!new_ends.empty()) still_matching[p.doc_id] = new_ends;
+            if (!new_ends.empty()) still_matching[list.doc_ids[d]] = new_ends;
         }
         candidates = std::move(still_matching);
         if (candidates.empty()) return {};
@@ -271,57 +289,51 @@ std::vector<int> InvertedIndex::evaluate_phrase(const std::vector<std::string>& 
 
 // ===== Statistics =====
 
-const Posting* InvertedIndex::find_posting(const std::string& token, int doc_id) const {
+std::pair<const PostingList*, size_t> InvertedIndex::find_posting(const std::string& token, int doc_id) const {
     auto it = index.find(token);
-    if (it == index.end()) return nullptr;
-    const std::vector<Posting>& postings = it->second;   // sorted by doc_id, so a binary search is enough
-    auto p = std::lower_bound(postings.begin(), postings.end(), doc_id,
-                              [](const Posting& x, int id) { return x.doc_id < id; });
-    return (p != postings.end() && p->doc_id == doc_id) ? &*p : nullptr;
+    if (it == index.end()) return {nullptr, 0};
+    const std::vector<int>& docs = it->second.doc_ids;   // sorted, so a binary search is enough
+    auto p = std::lower_bound(docs.begin(), docs.end(), doc_id);
+    if (p == docs.end() || *p != doc_id) return {nullptr, 0};
+    return {&it->second, static_cast<size_t>(p - docs.begin())};
 }
 
-const std::vector<int>* InvertedIndex::positions(const std::string& token, int doc_id) const {
-    const Posting* p = find_posting(token, doc_id);
-    return p ? &p->positions : nullptr;
+PositionSpan InvertedIndex::positions(const std::string& token, int doc_id) const {
+    auto [list, i] = find_posting(token, doc_id);
+    if (!list) return {};
+    const int* base = list->positions.data();
+    return {base + list->start(i), base + list->ends[i]};
 }
 
 int InvertedIndex::get_term_frequency(const std::string& term, int doc_id) const {
-    const Posting* p = find_posting(term, doc_id);
-    return p ? p->frequency : 0;
+    auto [list, i] = find_posting(term, doc_id);
+    return list ? list->frequency(i) : 0;
 }
 
 int InvertedIndex::get_doc_frequency(const std::string& term) const {
     auto it = index.find(term);
-    return it == index.end() ? 0 : static_cast<int>(it->second.size());
+    return it == index.end() ? 0 : static_cast<int>(it->second.doc_ids.size());
 }
 
 int InvertedIndex::phrase_frequency(const std::vector<std::string>& tokens, int doc_id) const {
     if (tokens.empty()) return 0;
-    std::vector<const std::vector<int>*> word_positions;
+    std::vector<PositionSpan> word_positions;
     for (const std::string& token : tokens) {
-        const std::vector<int>* p = positions(token, doc_id);
-        if (!p) return 0;
+        PositionSpan p = positions(token, doc_id);
+        if (p.empty()) return 0;
         word_positions.push_back(p);
     }
     // The phrase starts at every position of the first word where word i appears exactly i positions later.
     int count = 0;
-    for (int start : *word_positions[0]) {
+    for (int start : word_positions[0]) {
         bool all_found = true;
         for (size_t i = 1; i < word_positions.size() && all_found; ++i) {
-            all_found = std::binary_search(word_positions[i]->begin(), word_positions[i]->end(),
+            all_found = std::binary_search(word_positions[i].begin(), word_positions[i].end(),
                                            start + static_cast<int>(i));
         }
         if (all_found) count++;
     }
     return count;
-}
-
-const std::string& InvertedIndex::get_document(int doc_id) const {
-    auto it = documents.find(doc_id);
-    if (it == documents.end()) {
-        throw std::out_of_range("InvertedIndex::get_document: no document with id " + std::to_string(doc_id));
-    }
-    return it->second;
 }
 
 int InvertedIndex::get_total_docs() const { return total_docs; }
@@ -331,8 +343,12 @@ double InvertedIndex::get_avg_doc_length() const {
 }
 
 int InvertedIndex::get_doc_length(int doc_id) const {
-    auto it = doc_lengths.find(doc_id);
-    return it == doc_lengths.end() ? 0 : it->second;
+    auto p = std::lower_bound(doc_ids.begin(), doc_ids.end(), doc_id);
+    return (p != doc_ids.end() && *p == doc_id) ? doc_lengths[p - doc_ids.begin()] : 0;
+}
+
+bool InvertedIndex::has_document(int doc_id) const {
+    return std::binary_search(doc_ids.begin(), doc_ids.end(), doc_id);
 }
 
 
@@ -352,7 +368,7 @@ void render_into(const Explanation& e, int depth, std::string& out) {
 
 Explanation InvertedIndex::explain(const std::string& query, int doc_id) const {
     QueryNode ast = parse(query);
-    if (documents.find(doc_id) == documents.end()) {
+    if (!has_document(doc_id)) {
         throw std::out_of_range("InvertedIndex::explain: no document with id " + std::to_string(doc_id));
     }
     return explain_node(ast, doc_id);
@@ -450,11 +466,19 @@ Explanation InvertedIndex::explain_node(const QueryNode& node, int doc_id) const
 
 
 // ===== On disk =====
-// Format (version 3): version, total_docs, total_length, the document lengths, the postings of every word, the
-// document texts. Every list starts with its length.
+// Format (version 4): version, total_docs, total_length, the documents (id and length), then every word with its
+// three arrays (doc ids, ends, positions). Every list starts with its length. Version 3 also held the texts.
 
 namespace {
-constexpr uint32_t INDEX_FORMAT_VERSION = 3;
+constexpr uint32_t INDEX_FORMAT_VERSION = 4;
+
+// An array: its length, then its values.
+template <typename T>
+void write_array(std::ofstream& out, const std::vector<T>& values) {
+    const size_t n = values.size();
+    out.write(reinterpret_cast<const char*>(&n), sizeof(n));
+    if (n > 0) out.write(reinterpret_cast<const char*>(values.data()), n * sizeof(T));
+}
 
 template <typename T>
 void write_value(std::ofstream& out, const T& value) {
@@ -492,6 +516,12 @@ std::string read_text(std::ifstream& in, std::uintmax_t file_size) {
     if (!text.empty()) in.read(&text[0], text.size());
     return text;
 }
+
+template <typename T>
+void read_array(std::ifstream& in, std::uintmax_t file_size, std::vector<T>& values) {
+    values.resize(read_count(in, file_size));
+    if (!values.empty()) in.read(reinterpret_cast<char*>(values.data()), values.size() * sizeof(T));
+}
 }  // namespace
 
 void InvertedIndex::save(const std::string& path) const {
@@ -501,32 +531,15 @@ void InvertedIndex::save(const std::string& path) const {
     write_value(out, INDEX_FORMAT_VERSION);
     write_value(out, total_docs);
     write_value(out, total_length);
-
-    write_value(out, doc_lengths.size());
-    for (const auto& [doc_id, length] : doc_lengths) {
-        write_value(out, doc_id);
-        write_value(out, length);
-    }
+    write_array(out, doc_ids);
+    write_array(out, doc_lengths);
 
     write_value(out, index.size());
-    for (const auto& [word, postings] : index) {
+    for (const auto& [word, list] : index) {
         write_text(out, word);
-        write_value(out, postings.size());
-        for (const Posting& posting : postings) {
-            write_value(out, posting.doc_id);
-            write_value(out, posting.frequency);
-            write_value(out, posting.positions.size());
-            if (!posting.positions.empty()) {
-                out.write(reinterpret_cast<const char*>(posting.positions.data()),
-                          posting.positions.size() * sizeof(int));
-            }
-        }
-    }
-
-    write_value(out, documents.size());
-    for (const auto& [doc_id, text] : documents) {
-        write_value(out, doc_id);
-        write_text(out, text);
+        write_array(out, list.doc_ids);
+        write_array(out, list.ends);
+        write_array(out, list.positions);
     }
 }
 
@@ -549,41 +562,19 @@ void InvertedIndex::load(const std::string& path) {
         const std::uintmax_t file_size = std::filesystem::file_size(path);
         read_value(in, total_docs);
         read_value(in, total_length);
-
-        size_t n_lengths = read_count(in, file_size);
-        for (size_t i = 0; i < n_lengths; i++) {
-            int doc_id, length;
-            read_value(in, doc_id);
-            read_value(in, length);
-            doc_lengths[doc_id] = length;
-        }
+        read_array(in, file_size, doc_ids);
+        read_array(in, file_size, doc_lengths);
+        if (doc_lengths.size() != doc_ids.size()) throw_truncated();
 
         size_t n_words = read_count(in, file_size);
         for (size_t i = 0; i < n_words; i++) {
             std::string word = read_text(in, file_size);
-            size_t n_postings = read_count(in, file_size);
-            std::vector<Posting> postings;
-            postings.reserve(n_postings);
-            for (size_t j = 0; j < n_postings; j++) {
-                Posting p;
-                read_value(in, p.doc_id);
-                read_value(in, p.frequency);
-                p.positions.resize(read_count(in, file_size));
-                if (!p.positions.empty()) {
-                    in.read(reinterpret_cast<char*>(p.positions.data()), p.positions.size() * sizeof(int));
-                }
-                postings.push_back(p);
-            }
-            index[word] = postings;
+            PostingList& list = index[word];
+            read_array(in, file_size, list.doc_ids);
+            read_array(in, file_size, list.ends);
+            read_array(in, file_size, list.positions);
+            if (!in) throw_truncated();
         }
-
-        size_t n_documents = read_count(in, file_size);
-        for (size_t i = 0; i < n_documents; i++) {
-            int doc_id;
-            read_value(in, doc_id);
-            documents[doc_id] = read_text(in, file_size);
-        }
-
         if (!in) throw_truncated();
     } catch (...) {
         *this = InvertedIndex();
@@ -591,7 +582,6 @@ void InvertedIndex::load(const std::string& path) {
     }
 
     // add_document after a load must still continue after the highest loaded id.
-    has_documents = !doc_lengths.empty();
-    last_doc_id = 0;
-    for (const auto& [doc_id, length] : doc_lengths) last_doc_id = std::max(last_doc_id, doc_id);
+    has_documents = !doc_ids.empty();
+    last_doc_id = has_documents ? doc_ids.back() : 0;
 }
