@@ -578,5 +578,8 @@ other models, never with DeepSeek. MedCPT ran on the laptop's CPU (small pools),
 - Verdicts with the same tests and Holm family: the same for H2, H3, H4, H7, H9. Different for the two that were
   close with Luna: H1 holds with DeepSeek (precision +0.095 over BM25, Holm p 0.045; Luna +0.069, p 0.14) and
   H8 fails (E2 / agent 0.767 [0.710, 0.823] vs Luna 0.802).
+- The timid relaxation shows in the agent too (test sessions): after a search that matched nothing, the next
+  search finds something 39% of the time for DeepSeek vs 69% for Luna (empty searches 28% vs 27%). The agent
+  makes up for it with more attempts (8.6 calls per claim), which E2 (at most two relaxation rounds) cannot.
 - Still to ask the advisor (after the winter holidays): DeepSeek as a replacement of Luna or as this check; and
   which MS MARCO.
