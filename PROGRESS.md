@@ -536,7 +536,7 @@ broken input).
 ## Ablation by component, 2026-12-06 (exploratory)
 Suggested by an advisor (not the thesis supervisor; 6 Dec): the pipeline has many parts, so each must also be measured on its own, with a
 metric of its own, besides the end-to-end nDCG@10. Also from that message: try an open model instead of GPT-6
-(not started), a budget of 10 calls is fine, a comparison with another engine is welcome.
+(done 2026-12-22, next section), a budget of 10 calls is fine, a comparison with another engine is welcome.
 `api/components.py` (free: committed runs, plans and sessions, plus the C++ engine) ->
 results/exploratory/components.md / .json. Test split (targeted in the file):
 - The query: E1 set empty for 53% of claims, contains a relevant abstract for 38%, set precision 0.67 (median set
@@ -559,3 +559,24 @@ results/exploratory/components.md / .json. Test split (targeted in the file):
   MedCPT minus overlap significant for all four (B1 +0.18, B3 +0.13, E2 +0.04, agent +0.04). Reading: a plain
   sort is worse than the first stage's own order (except for E2's small sets), so MedCPT's gain is the model's,
   not the effect of reordering. Targeted: the same pattern (agent: +0.03, p 0.07).
+
+## Open-weights model, 2026-12-22 (exploratory)
+The advisor's other suggestion (6 Dec): an open model instead of GPT-6. Model: DeepSeek V4.1 Flash 1214 (open
+weights, MIT license; the top permissively licensed open-weights model on Artificial Analysis' index, Dec 2026),
+through OpenRouter, pinned to DeepSeek's own endpoint, thinking off, temperature 0 (api/llm.py alias
+deepseek-v4.1-flash). Deviation in hypotheses.md: exploratory; every verdict of record stays GPT-6 Luna's.
+OpenRouter credit: $10 bought (Aris), $0.33 spent in all (dev check $0.025, E2 test $0.030, E2 targeted $0.010,
+agent test $0.201, agent targeted $0.064). Prompts unchanged (planner v4, agent v2); they were developed with
+other models, never with DeepSeek. MedCPT ran on the laptop's CPU (small pools), not Colab; the device is in the
+.json of each run. `python -m harness.open_model` -> results/exploratory/open_model.md / .json.
+- nDCG@10, test (targeted), Luna vs DeepSeek: E1 0.354 vs 0.436 (0.405 vs 0.482); E2 0.581 vs 0.552
+  (0.597 vs 0.562); agent at 10 calls 0.725 vs 0.719 (0.705 vs 0.726); after MedCPT: E2 0.635 vs 0.569, agent
+  0.741 vs 0.727. Empty sets after E2, test: 15 vs 48.
+- Reading: DeepSeek writes better first queries (fewer empty sets) but relaxes timidly (it adds synonyms instead
+  of dropping a concept), so relaxation gains less (H4: +0.15 recall@100 vs +0.33). The agent is as good as
+  Luna's but uses its budget (8.6 calls per claim vs 5.2; stops by itself on 60 of 300 vs 261).
+- Verdicts with the same tests and Holm family: the same for H2, H3, H4, H7, H9. Different for the two that were
+  close with Luna: H1 holds with DeepSeek (precision +0.095 over BM25, Holm p 0.045; Luna +0.069, p 0.14) and
+  H8 fails (E2 / agent 0.767 [0.710, 0.823] vs Luna 0.802).
+- Still to ask the advisor (after the winter holidays): DeepSeek as a replacement of Luna or as this check; and
+  which MS MARCO.
