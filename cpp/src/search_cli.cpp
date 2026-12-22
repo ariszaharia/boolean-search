@@ -1,7 +1,8 @@
 // Runs the engine on a file of queries and writes the ranked results.
 //
 // Usage: search_cli <corpus.tsv> <queries_words.tsv> <out.tsv> [k = 100]
-//   corpus.tsv         one document per line: id <TAB> text   (ids increasing)
+//   corpus.tsv         one document per line: id <TAB> text   (ids increasing), or a folder of shards
+//                      (build_shards_cli)
 //   queries_words.tsv  one query per line:    query_id <TAB> word word word ...
 //   out.tsv            one result per line:   query_id <TAB> rank <TAB> doc_id <TAB> score
 //
@@ -28,7 +29,7 @@ int main(int argc, char** argv) {
     const size_t k = (argc > 4) ? static_cast<size_t>(std::stoul(argv[4])) : 100;
 
     InvertedIndex index;
-    const int loaded = index.load_tsv(corpus_path);
+    const int loaded = index.load_corpus(corpus_path);
     if (loaded < 0) { std::cerr << "Cannot open " << corpus_path << "\n"; return 1; }
     std::cerr << "Loaded " << loaded << " documents\n";
 

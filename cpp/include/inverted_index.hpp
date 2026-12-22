@@ -4,6 +4,11 @@
 // loaded from disk (save, load). It keeps no document texts (nothing in the engine reads them; the Python side
 // reads data/scifact.tsv itself), only each document's length.
 //
+// A corpus too big for memory (MS MARCO V2.1) is built in shards (save_shard, one run of documents at a time) and
+// then opened in place (open_shards): only the documents' lengths stay in memory, and a word's list is read from the
+// shards when a query first needs it (shard.hpp). Every query, score and explanation is the same as with the whole
+// index in memory.
+//
 // Query language (prefix notation):
 //   (^ A B ...)   AND: documents that contain all of A, B, ...
 //   (+ A B ...)   OR: documents that contain at least one of A, B, ...
@@ -11,6 +16,7 @@
 //   "a b c"       a phrase: the words one after another
 //   word          one word (a word the tokenizer splits, like T-cell, is searched as a phrase)
 
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -18,6 +24,8 @@
 #include <vector>
 #include "tokenizer.hpp"
 #include "types.hpp"
+
+class ShardReader;
 
 class ParseError : public std::runtime_error {
 public:
@@ -53,6 +61,9 @@ public:
     void add_document(int doc_id, const std::string& text);
     // Adds every line "id <TAB> text" of a file (ids increasing). Returns how many, or -1 if the file cannot be read.
     int load_tsv(const std::string& path);
+    // A corpus for the programs: a folder of shards (opened with open_shards) or a TSV file (load_tsv). Returns how
+    // many documents, or -1 if it cannot be read.
+    int load_corpus(const std::string& path);
 
     // --- Queries ---
     // The ids (increasing) of the documents that match the query. Throws ParseError for a bad query.
@@ -84,6 +95,13 @@ public:
     // --- On disk ---
     void save(const std::string& path) const;
     void load(const std::string& path);
+    // Writes the index as one shard (shard.hpp).
+    void save_shard(const std::string& path) const;
+    // Opens shards written by save_shard, in the order of their documents, and replaces what the index held. The
+    // index then cannot be changed (add_document, save, save_shard throw std::logic_error).
+    void open_shards(const std::vector<std::string>& paths);
+    // The shard files of a folder (shard_*.lxs), in order.
+    static std::vector<std::string> shard_files(const std::string& folder);
 
 private:
     std::unordered_map<std::string, PostingList> index;   // word -> its documents and positions
@@ -94,6 +112,20 @@ private:
     int last_doc_id = 0;
     bool has_documents = false;
     Tokenizer tokenizer;
+
+    // Opened from shards: the shards, and the lists read from them so far (an empty list for a word in none).
+    std::vector<std::shared_ptr<const ShardReader>> shards;
+    mutable std::unordered_map<std::string, PostingList> shard_lists;
+    bool dense_ids = false;      // the documents are first_id, first_id + 1, ... (doc_ids is then left empty)
+    int first_id = 0;
+
+    // A word's list, or nullptr if no document contains it.
+    const PostingList* list_of(const std::string& word) const;
+    // Forgets the lists read from shards when they take too much memory. Called only when a query starts, since
+    // the lists are referred to by pointer while one runs.
+    void trim_shard_lists() const;
+    // Where a document is in doc_ids / doc_lengths, or -1.
+    long long doc_index(int doc_id) const;
 
     QueryNode parse_query(const std::string& query, size_t& pos, int depth = 0) const;
     std::vector<int> evaluate_ast(const QueryNode& node) const;

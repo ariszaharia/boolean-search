@@ -604,3 +604,33 @@ engine itself (phrases and SSR included).
   segments, 178 words each on average; first 1 GB of the tar, in msmarco_data/v21) peaks at 5.64 GB, about
   1.5 GB per million segments: about 170-200 GB for the whole collection. Options: a VM with 256 GB RAM, or the
   laptop with an on-disk, sharded index with compressed positions (about 4 days of work). Waits for the advisor.
+
+## MS MARCO V2.1 on the laptop, 2026-12-22
+Aris's decision (2026-12-22): MS MARCO V2.1, the paper's data, becomes the main dataset; SciFact becomes the pilot
+study. Its pre-registration stays as it is in hypotheses.md. Before any LLM run on MS MARCO: a pre-registration
+section for MS MARCO, written by Aris (hypotheses carried over, reranker: MedCPT is biomedical, the topics are web
+questions; B3: dense retrieval over 113.5M segments does not fit the laptop; hole-filling judge; agent budgets).
+- Data (outside the repo, C:\Users\Aris\Desktop\msmarco_data\v21): msmarco_v2.1_doc_segmented.tar (26,918,768,640
+  bytes, as published); topics/: TREC 2024 RAG topics (301) and judgments (NIST qrels.rag24.test, UMBRELA
+  qrels.rag24.test-umbrela-all) from castorini/eval at the commit Anserini 2.3.0 names. The paper's 86 topics: the
+  NIST judgments cover 89 topics, 3 of which have no relevant segment (2024-133137, 2024-133810, 2024-36302), which
+  leaves 86 (the count matches; the paper gives no list). topics.rag24.test86.txt, qrels.rag24.test86-umbrela.txt:
+  27,817 judgments (grades 0/1/2/3: 10,439/10,310/5,079/1,989). Anserini's official BM25 on all 301 topics:
+  nDCG@20 0.3198.
+- Engine (cpp/include/shard.hpp, src/shard.cpp): an index in shards, read from disk. Each shard is built in memory
+  as before and written with doc ids, frequencies and positions as varints of differences (lossless); the file is
+  mapped into memory and a word's list is read when a query needs it; positions are decoded only for the documents
+  a phrase or SSR looks at (blocks of 128 documents), since "the" has about a billion positions in V2.1. Phrases
+  now first intersect the documents of their words, then check positions (same results). The programs take a shard
+  folder in place of the corpus TSV; build_shards_cli builds the shards from a TSV or standard input and can
+  continue a stopped build. Checks: all 8,452 queries (BM25, SSR, top 100,000), sizes, failures and why-not on
+  3,000 pairs byte-identical on SciFact from memory, 1 shard and 7 shards; MS MARCO v1 (8.8M passages, 3 shards,
+  1.4 GB on disk vs 5.4 GB in memory) 500 random queries, BM25 and SSR, top 1000: identical, and faster from disk
+  (53 s vs 187 s, no loading); tests/test_shards.cpp (7 test suites pass).
+- api/msmarco_v21.py prepare: one pass over the tar feeds the shard builder (ids 0, 1, ... in tar order; title +
+  segment, prepared as SciFact), writes a text store (blocks of 64 segments, zlib; 0.33 ms per random segment)
+  and the ids of every judged segment; run again to continue a stopped build (checked: stopped and continued
+  trial byte-identical to an uninterrupted one). Headings are not indexed (Anserini indexes url, title, headings,
+  segment): every segment repeats its document's headings, about 60% more index, more than the disk holds.
+  Trial on the first 300,000 segments: index ~445 bytes and texts ~222 bytes per segment (about 50 GB and 25 GB
+  for all), ~10,000 segments/s (the C++ builder is the slower side): about 3.2 hours. Started 16:46.

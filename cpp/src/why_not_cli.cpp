@@ -3,6 +3,7 @@
 //
 // Usage: why_not_cli <corpus.tsv> <requests.tsv> <explanations.txt> <summary.tsv> [k = 100]
 //   corpus.tsv        one document per line:  id <TAB> text   (ids increasing), the same file the runs used
+//                     (or the same folder of shards)
 //   requests.tsv      one request per line:   request_id <TAB> doc_id <TAB> query
 //   explanations.txt  one block per request: the verdict, then the query as a tree with [yes] or [no] at every
 //                     part and the evidence (InvertedIndex::explain)
@@ -30,7 +31,7 @@ int main(int argc, char** argv) {
     const size_t k = (argc > 5) ? static_cast<size_t>(std::stoul(argv[5])) : 100;
 
     InvertedIndex index;
-    const int loaded = index.load_tsv(corpus_path);
+    const int loaded = index.load_corpus(corpus_path);
     if (loaded < 0) { std::cerr << "Cannot open " << corpus_path << "\n"; return 1; }
     std::cerr << "Loaded " << loaded << " documents\n";
 

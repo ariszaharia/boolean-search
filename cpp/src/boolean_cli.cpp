@@ -2,7 +2,7 @@
 // ranked top k, the size of its whole Boolean set, or the reason it failed. Used by E0 now and E1/E2 later.
 //
 // Usage: boolean_cli <corpus.tsv> <queries.tsv> <run.tsv> <sizes.tsv> <failures.tsv> [k = 100] [bm25 | ssr]
-//   corpus.tsv    one document per line:  id <TAB> text   (ids increasing)
+//   corpus.tsv    one document per line:  id <TAB> text   (ids increasing), or a folder of shards (build_shards_cli)
 //   queries.tsv   one query per line:     query_id <TAB> query   e.g.  q1 <TAB> (- (^ a b) c)
 //   run.tsv       one result per line:    query_id <TAB> rank <TAB> doc_id <TAB> score   (top k)
 //   sizes.tsv     one line per query that ran: query_id <TAB> set_size   (0 = the query matched nothing)
@@ -36,7 +36,7 @@ int main(int argc, char** argv) {
     }
 
     InvertedIndex index;
-    const int loaded = index.load_tsv(corpus_path);
+    const int loaded = index.load_corpus(corpus_path);
     if (loaded < 0) { std::cerr << "Cannot open " << corpus_path << "\n"; return 1; }
     std::cerr << "Loaded " << loaded << " documents\n";
 

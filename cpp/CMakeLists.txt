@@ -13,7 +13,8 @@ add_library(engine
     src/tokenizer.cpp
     src/inverted_index.cpp
     src/bm25scorer.cpp
-    src/ssr_scorer.cpp)
+    src/ssr_scorer.cpp
+    src/shard.cpp)
 target_include_directories(engine PUBLIC include)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(engine PRIVATE -Wall -Wextra)
@@ -33,9 +34,12 @@ target_link_libraries(boolean_cli engine)
 add_executable(why_not_cli src/why_not_cli.cpp)
 target_link_libraries(why_not_cli engine)
 
+add_executable(build_shards_cli src/build_shards_cli.cpp)
+target_link_libraries(build_shards_cli engine)
+
 
 enable_testing()
-foreach(name test_engine-v1 test_phrase test_scoring test_index_io test_why_not test_ssr)
+foreach(name test_engine-v1 test_phrase test_scoring test_index_io test_why_not test_ssr test_shards)
     add_executable(${name} tests/${name}.cpp)
     target_link_libraries(${name} engine)
     add_test(NAME ${name} COMMAND ${name})
