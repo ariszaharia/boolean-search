@@ -92,8 +92,24 @@ Answer in exactly three lines and nothing else:
   Exclude: what the question explicitly rules out of the results, or none
   Query: the query, on one line (with (- ...) only if Exclude is not none)"""
 
-# (rag24-dev topic id, question, concepts, exclude, query). Filled once the index exists (checked queries only).
-WEB_EXAMPLES = []
+# (rag24-dev topic id, question, concepts, exclude, query). Topics from outside the first 60 of the shuffled rag24-dev
+# pool (development parts a, b, c of 20 stay clean); each query was checked on the full index (2026-12-22) to find
+# grade-3 segments in its top 10 (grades in the top 10: 3 2 3 3 2 . 2 . 3 . / 2 . 3 2 . 3 2 . 2 . /
+# 2 . 1 . 3 . 2 2 2 2 / 3 3 . 3 2 2 . . 3 .). The questions are copied as written, misspelling included.
+WEB_EXAMPLES = [
+    ('2024-25032', 'does aarp tend to be democratic or republican',
+     'AARP; political party', 'none',
+     '(^ aarp (+ democratic democrats republican republicans partisan nonpartisan bipartisan))'),
+    ('2024-40831', 'how does aresenic impact development',
+     'arsenic; development of children', 'none',
+     '(^ arsenic (+ developmental neurodevelopment "child development" fetal prenatal))'),
+    ('2024-34582', 'how can outsourcing contribute to income inequality?',
+     'outsourcing; income inequality', 'none',
+     '(^ (+ outsourcing offshoring) (+ inequality "income gap" "wage gap"))'),
+    ('2024-141453', 'what happens if evidence is lost?',
+     'evidence; lost or destroyed; court case', 'none',
+     '(^ evidence (+ lost destroyed missing spoliation) (+ court trial case))'),
+]
 
 PROMPTS = {'scifact': (SYSTEM_PROMPT, EXAMPLES), 'web': (WEB_SYSTEM_PROMPT, WEB_EXAMPLES)}
 
