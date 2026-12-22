@@ -22,3 +22,4 @@ time	system	model	prompt_sha256	part	n	failed	retried	empty	median_size	relevant
 2026-12-22T00:39:58	E2	deepseek-v4.1-flash	e3eff158c463657f	a	60	0	0	15	1	29	29	deepseek-v4.1-flash, prompt v4, parts a+b (open model, advisor)
 2026-12-22T00:40:45	E2	gpt-6-luna	e3eff158c463657f	a	60	0	0	4	2.0	41	43	gpt-6-luna, prompt v4, parts a+b from the cache (comparison for deepseek)
 2026-12-22T00:40:58	E1	deepseek-v4.1-flash	e3eff158c463657f	a	60	0	0	28	1.5	21	21	deepseek-v4.1-flash, prompt v4, parts a+b (open model, advisor)
+2026-12-22T20:18:09	E2	deepseek-v4.1-flash	cb54c1b112e8cc24	a	20	0	0	0	664.5	16	17	web prompt, first version with 4 examples (e098f8c); first MS MARCO dev check
