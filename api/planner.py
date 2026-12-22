@@ -68,19 +68,54 @@ EXAMPLES = [
 ]
 EXAMPLE_CLAIMS = [example[0] for example in EXAMPLES]
 
+# MS MARCO V2.1 (TREC 2024 RAG topics: questions people asked a web search engine). The same rules, with the
+# words about scientific claims and abstracts replaced; the rules for constraint sentences of the targeted set
+# (negated claims, required terms) left out, since the topics have none. Draft of 2026-12-22, developed only on
+# rag24-dev; examples from rag24-dev topics, each checked to find a grade-3 segment in its top 10.
+WEB_SYSTEM_PROMPT = """You turn a question that someone asked a web search engine into ONE Boolean query for an exact-match search engine over web passages (the title of a web page and a passage of its text, about 170 words).
 
-def base_messages():
+Query language (prefix notation; every operator goes inside parentheses):
+  (^ A B ...)        AND: passages that contain all of A, B, ...
+  (+ A B ...)        OR: passages that contain at least one of A, B, ...
+  (- A B ...)        NOT: passages that match A but none of B, ...; it needs at least two operands, and the first one is what you want
+  "climate change"   an exact phrase, in double quotes
+  inflation          one exact word
+Words are matched exactly, ignoring case: there is no stemming and there are no synonyms, so write the variants you need with OR, for example (+ tax taxes taxation). Hyphens and other punctuation separate words, so "covid 19" matches COVID-19.
+
+How to write a good query:
+  1. Use 2 or 3 concepts, never more than 3, joined with AND. A concept is a specific thing that a passage answering the question must mention: a person, place, organization, product, event, condition, substance, activity or measured quantity.
+  2. Never use a general word as a concept on its own, not even inside an OR: what, how, why, way, ways, reason, reasons, effect, effects, impact, benefits, advantages, important, difference, use, used, people, best, good, bad, thing.
+  3. Write each concept as one word, or as an established name of 2 or 3 words that a web page would use word for word ("social security", "vietnam war"), with OR of its variants: plural forms, spellings, abbreviations, synonyms. Words that can be written with or without a hyphen or space need both forms: (+ healthcare "health care"), (+ ebook "e book"). Never put wording copied from the question in quotes.
+  4. Write (- ...) only when the question explicitly rules something out of the results. Otherwise the query has no (- ...) at all.
+Answer in exactly three lines and nothing else:
+  Concepts: the 2 or 3 concepts you chose, separated by ;
+  Exclude: what the question explicitly rules out of the results, or none
+  Query: the query, on one line (with (- ...) only if Exclude is not none)"""
+
+# (rag24-dev topic id, question, concepts, exclude, query). Filled once the index exists (checked queries only).
+WEB_EXAMPLES = []
+
+PROMPTS = {'scifact': (SYSTEM_PROMPT, EXAMPLES), 'web': (WEB_SYSTEM_PROMPT, WEB_EXAMPLES)}
+
+
+def prompt_kind(split):
+    """The planner prompt for a split: the web one for MS MARCO (rag24-*), else SciFact's."""
+    return 'web' if split.startswith('rag24-') else 'scifact'
+
+
+def base_messages(kind='scifact'):
     """The shared start of every conversation: the system prompt and the examples as earlier turns."""
-    messages = [{'role': 'system', 'content': SYSTEM_PROMPT}]
-    for _, request, concepts, exclude, query in EXAMPLES:
+    system, examples = PROMPTS[kind]
+    messages = [{'role': 'system', 'content': system}]
+    for _, request, concepts, exclude, query in examples:
         answer = f'Concepts: {concepts}\nExclude: {exclude}\nQuery: {query}'
         messages += [{'role': 'user', 'content': request}, {'role': 'assistant', 'content': answer}]
     return messages
 
 
-def prompt_sha256():
+def prompt_sha256(kind='scifact'):
     """Fingerprint of the system prompt and the examples, recorded with every run."""
-    return hashlib.sha256(json.dumps(base_messages(), sort_keys=True).encode('utf-8')).hexdigest()
+    return hashlib.sha256(json.dumps(base_messages(kind), sort_keys=True).encode('utf-8')).hexdigest()
 
 
 # --- E1: writing a query ---
@@ -138,10 +173,10 @@ def write_queries(conversations, llm, max_retries=MAX_RETRIES):
     return result
 
 
-def plan(requests, llm):
+def plan(requests, llm, kind='scifact'):
     """E1. requests: [(query_id, text)]. Returns (result, conversations): result as in write_queries, and the
     conversations (without the last answer), which E2 continues."""
-    conversations = {qid: base_messages() + [{'role': 'user', 'content': text}] for qid, text in requests}
+    conversations = {qid: base_messages(kind) + [{'role': 'user', 'content': text}] for qid, text in requests}
     return write_queries(conversations, llm), conversations
 
 

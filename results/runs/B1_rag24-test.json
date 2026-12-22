@@ -1,0 +1,14 @@
+{
+ "system": "B1",
+ "split": "rag24-test",
+ "n_queries": 86,
+ "k": 100,
+ "queries_sha256": "116b85490dd9ea76544f4d4a217cd7e2fc40bc82a936bee89983a483488acfc0",
+ "description": "BM25, public run (LDI-lab/trec-rag-2024, Hugging Face)",
+ "source": "https://huggingface.co/datasets/LDI-lab/trec-rag-2024/resolve/main/bm25.top1000.rag24.test.jsonl",
+ "source_sha256": "8a9ff13dfd154733c93988c6ea9106b374dd9149ff5c4adc03271758c85a3828",
+ "corpus": "MS MARCO V2.1 segmented (as indexed by whoever made the run)",
+ "git_commit": "1987577715c355b26a774b192a5758a5b685cfe3",
+ "git_dirty": true,
+ "run_at": "2026-12-22T17:36:39"
+}

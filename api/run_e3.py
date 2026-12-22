@@ -14,15 +14,18 @@ import json
 import os
 
 import engine
+import rag24
 from common import K, ROOT, RUNS, WORK, corpus_sha256, git_state, write_json
 from run_planner import CONFIRMATORY_MODEL
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--split', required=True, choices=['train', 'test', 'targeted'])
+    ap.add_argument('--split', required=True, choices=['train', 'test', 'targeted', 'rag24-dev', 'rag24-test'])
     ap.add_argument('--model', default=CONFIRMATORY_MODEL, help='whose E1 queries (default: the confirmatory model)')
     args = ap.parse_args()
+    if rag24.is_rag24(args.split):
+        rag24.activate()
     commit, dirty = git_state()
     tag = '' if args.model == CONFIRMATORY_MODEL else f'-{args.model}'
     plans = os.path.join(RUNS, f'E1{tag}_{args.split}_plans.jsonl')
@@ -30,10 +33,15 @@ def main():
         pairs = [(p['query_id'], ' '.join(p['query'].split())) for p in map(json.loads, f) if p.get('ok')]
     out = os.path.join(RUNS, f'E3{tag}_{args.split}.tsv')
     engine.run_to_files(pairs, out, os.path.join(WORK, f'boolean_queries_E3{tag}_{args.split}.tsv'), ranking='ssr')
+    if rag24.is_rag24(args.split):
+        rag24.convert_run(out)
+        corpus = rag24.corpus_fingerprint()
+    else:
+        corpus = {'corpus_sha256': corpus_sha256()}
     write_json(os.path.splitext(out)[0] + '.json', {
         'system': 'E3', 'split': args.split, 'what': 'E1 queries ranked by SSR (C = 42)',
         'e1_plans': os.path.relpath(plans, ROOT), 'n_queries': len(pairs), 'k': K, 'ranking': 'ssr',
-        'corpus_sha256': corpus_sha256(), 'engine_binary': os.path.relpath(engine.BOOLEAN_CLI, ROOT),
+        **corpus, 'engine_binary': os.path.relpath(engine.BOOLEAN_CLI, ROOT),
         'git_commit': commit, 'git_dirty': dirty, 'run_at': datetime.datetime.now().isoformat(timespec='seconds')})
     print(f'E3{tag} on {args.split}: {len(pairs)} queries -> {out}')
 

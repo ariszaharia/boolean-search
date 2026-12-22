@@ -24,10 +24,15 @@ def targeted_base_claims():
     return {r[col] for r in rows[1:]}
 
 
+def id_order(query):
+    """SciFact ids sort as numbers; MS MARCO topic ids (2024-145979) as text."""
+    return int(query[0]) if query[0].isdigit() else query[0]
+
+
 def dev_sample(queries, n, start=0):
-    """queries: the train queries [(query_id, text, words)]. Returns n of them, the ones at positions start to
-    start + n of the shuffled pool, sorted by query id."""
+    """queries: the development queries [(query_id, text, words)] (SciFact train, or MS MARCO rag24-dev). Returns n
+    of them, the ones at positions start to start + n of the shuffled pool, sorted by query id."""
     excluded = targeted_base_claims() | set(DEV_EXCLUDED)
-    pool = sorted((q for q in queries if q[0] not in excluded), key=lambda q: int(q[0]))
+    pool = sorted((q for q in queries if q[0] not in excluded), key=id_order)
     random.Random(SAMPLE_SEED).shuffle(pool)
-    return sorted(pool[start:start + n], key=lambda q: int(q[0]))
+    return sorted(pool[start:start + n], key=id_order)

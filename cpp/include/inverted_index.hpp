@@ -91,6 +91,9 @@ public:
     int phrase_frequency(const std::vector<std::string>& tokens, int doc_id) const;
     // The positions (word numbers, from 0) of one token in one document; empty if it does not occur there.
     PositionSpan positions(const std::string& token, int doc_id) const;
+    // A word's whole list (documents, frequencies, positions), or nullptr if no document contains it. Valid until
+    // the next search or explain (lists read from shards may then be dropped).
+    const PostingList* postings(const std::string& word) const { return list_of(word); }
 
     // --- On disk ---
     void save(const std::string& path) const;

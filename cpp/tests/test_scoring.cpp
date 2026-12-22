@@ -126,6 +126,44 @@ int main() {
         report("scorer throws ParseError for a malformed query", threw);
     }
 
+    // --- 9. Scoring the whole set at once (with a top k) gives exactly the per-document scores ---
+    {
+        InvertedIndex ix;
+        const char* words[] = {"cat", "dog", "the", "a", "mouse", "t", "cell", "of"};
+        unsigned seed = 7;
+        for (int d = 1; d <= 400; ++d) {
+            std::string text;
+            int length = 1 + static_cast<int>((seed = seed * 1103515245u + 12345u) >> 16) % 30;
+            for (int w = 0; w < length; ++w) {
+                seed = seed * 1103515245u + 12345u;
+                text += std::string(w ? " " : "") + words[(seed >> 16) % 8];
+            }
+            if (d % 9 == 0) text += " T-cell";
+            ix.add_document(d * 3, text);
+        }
+        BM25Scorer scorer(ix);
+        bool same = true;
+        for (const std::string q : {"cat", "(+ cat dog the a)", "(^ the of)", "(+ \"the cat\" mouse T-cell)",
+                                    "(- (+ cat dog) mouse)", "(^ (+ cat t) (+ \"t cell\" of))", "missing"}) {
+            std::vector<int> found = ix.search(q);
+            auto reference = scorer.score_per_document(found, q);
+            for (size_t k : {size_t(1), size_t(5), size_t(50), found.size(), found.size() + 10}) {
+                auto top = scorer.score(found, q, k);
+                same = same && top.size() == std::min(k, reference.size());
+                for (size_t i = 0; same && i < top.size(); ++i) {
+                    same = top[i].doc_id == reference[i].doc_id && top[i].score == reference[i].score;
+                }
+            }
+            std::vector<int> shuffled(found.rbegin(), found.rend());   // not increasing
+            auto unordered = scorer.score(shuffled, q);
+            same = same && unordered.size() == reference.size();
+            for (size_t i = 0; same && i < unordered.size(); ++i) {
+                same = unordered[i].doc_id == reference[i].doc_id && unordered[i].score == reference[i].score;
+            }
+        }
+        report("whole-set scoring with top k = per-document scoring, to the last bit", same);
+    }
+
     std::cout << (failures == 0 ? "\nALL SCORING TESTS PASSED\n"
                                 : "\n" + std::to_string(failures) + " SCORING TEST(S) FAILED\n");
     return failures == 0 ? 0 : 1;

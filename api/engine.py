@@ -15,6 +15,15 @@ BUILD = os.path.join(ROOT, 'cpp', 'build')
 BOOLEAN_CLI = os.path.join(BUILD, 'boolean_cli.exe' if os.name == 'nt' else 'boolean_cli')
 SEARCH_CLI = os.path.join(BUILD, 'search_cli.exe' if os.name == 'nt' else 'search_cli')
 
+# The corpus every call uses unless it names one: SciFact, or the MS MARCO V2.1 index (a folder of shards) after
+# use_corpus (api/rag24.py). Its doc ids are the engine's: SciFact's own ids, MS MARCO's positions 0, 1, 2, ...
+active_corpus = CORPUS
+
+
+def use_corpus(path):
+    global active_corpus
+    active_corpus = path
+
 
 def write_query_file(path, pairs):
     with open(path, 'w', encoding='utf-8') as f:
@@ -22,7 +31,7 @@ def write_query_file(path, pairs):
             f.write(f'{qid}\t{query}\n')
 
 
-def run_to_files(pairs, out_path, queries_file, k=K, ranking=None, corpus=CORPUS, quiet=False):
+def run_to_files(pairs, out_path, queries_file, k=K, ranking=None, corpus=None, quiet=False):
     """Runs [(query_id, query)] and writes the engine's three files: out_path (the run), and next to it
     <stem>_sizes.tsv (query_id <TAB> set size; a failed query has no line) and <stem>_failures.tsv (query_id <TAB>
     position <TAB> message). Returns (sizes path, failures path)."""
@@ -32,7 +41,7 @@ def run_to_files(pairs, out_path, queries_file, k=K, ranking=None, corpus=CORPUS
     write_query_file(queries_file, pairs)
     stem = os.path.splitext(out_path)[0]
     sizes_path, failures_path = stem + '_sizes.tsv', stem + '_failures.tsv'
-    args = [BOOLEAN_CLI, corpus, queries_file, out_path, sizes_path, failures_path, str(k)]
+    args = [BOOLEAN_CLI, corpus or active_corpus, queries_file, out_path, sizes_path, failures_path, str(k)]
     if ranking:
         args.append(ranking)
     subprocess.run(args, check=True, capture_output=quiet)
@@ -51,7 +60,7 @@ def run_system(pairs, out_path, split, system, ranking=None):
             'engine_binary': os.path.relpath(BOOLEAN_CLI, ROOT)}
 
 
-def run(pairs, name, k=K, ranking=None, corpus=CORPUS):
+def run(pairs, name, k=K, ranking=None, corpus=None):
     """Runs [(query_id, query)] with the engine's files in results/work/ (prefix name) and reads them back:
     {query_id: (ranked doc ids, set size, error message or None)}. A query that failed has ([], 0, its error)."""
     if not pairs:

@@ -32,9 +32,14 @@ def words_of(text):
 
 # --- Queries and documents ---
 
+RAG24_SPLITS = ('rag24-dev', 'rag24-test')   # MS MARCO V2.1, TREC 2024 RAG topics (api/prep_rag24.py)
+
+
 def queries_path(split):
     if split == 'targeted':
         return os.path.join(ROOT, 'data', 'targeted', 'queries.tsv')
+    if split in RAG24_SPLITS:
+        return os.path.join(ROOT, 'data', 'rag24', f'topics_{split.split("-")[1]}.tsv')
     return os.path.join(ROOT, 'data', f'scifact_queries_{split}.tsv')
 
 
@@ -43,7 +48,7 @@ def load_queries(split, limit=None):
     set (data/targeted/queries.tsv, frozen): a header line, and the text in the column named text."""
     path = queries_path(split)
     if not os.path.isfile(path):
-        sys.exit(f'Missing {path}. Run api/prep_queries.py first.')
+        sys.exit(f'Missing {path}. Run api/prep_queries.py (SciFact) or api/prep_rag24.py (MS MARCO) first.')
     with open(path, encoding='utf-8') as f:
         lines = [line.rstrip('\r\n').split('\t') for line in f if line.strip()]
     if split == 'targeted':

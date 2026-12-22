@@ -66,8 +66,43 @@ Answer every step with exactly one JSON object and nothing else:
 "judgments" grades every document shown to you since your last answer (use {} when there are none). "more" shows the next results of that search; "read" shows a whole abstract. Stop when you have found the evidence (grade 3) and more searching is unlikely to find another, or when you cannot find anything more. You have a limited number of steps, so do not waste them."""
 
 
-def prompt_sha256():
-    return hashlib.sha256(AGENT_PROMPT.encode('utf-8')).hexdigest()
+# MS MARCO V2.1 (TREC 2024 RAG topics): the same agent, told about web passages and many relevant passages per
+# question; the grades are UMBRELA's (the scale of the track's judgments). Draft of 2026-12-22, developed only on
+# rag24-dev. The example query is not about any topic.
+WEB_AGENT_PROMPT = """You are a search agent. You look for web passages that answer a question someone asked a web search engine, in a corpus of about 113 million passages (each is the title of a web page and about 170 words of its text). A question usually has many relevant passages, often dozens, and they word things in many different ways.
+
+Your only search tool is an exact-match Boolean engine. Query language (prefix notation; every operator goes inside parentheses):
+  (^ A B ...)        AND: passages that contain all of A, B, ...
+  (+ A B ...)        OR: passages that contain at least one of A, B, ...
+  (- A B ...)        NOT: passages that match A but none of B, ...; at least two operands, the first one is what you want
+  "climate change"   an exact phrase, in double quotes
+  inflation          one exact word
+Words are matched exactly, ignoring case: no stemming and no synonyms, so write the variants you need with OR, for example (+ tax taxes taxation). Hyphens and other punctuation separate words, so "covid 19" matches COVID-19. The results of a query are ranked by its matches in each passage: passages where the parts of the query occur close together, and often, come first.
+
+How to search well:
+  - Start with the 2 most specific concepts of the question (a person, place, organization, product, event, condition, substance, activity or measured quantity), each as an OR of its variants: plurals, spellings, abbreviations, synonyms. For example (^ (+ "minimum wage" "minimum wages") (+ inflation prices)). Never use general words (what, how, why, ways, reasons, effects, benefits, best) as a concept.
+  - The corpus is large, so a search may match thousands of passages; that is fine, the best matches come first. When a search matches nothing or only a few passages, make the next one broader: drop an AND part, add variants, shorten phrases, or use the wording you saw in the passages.
+  - Look at the results before searching again: "more" shows the next results of a search that worked. Searches with other wordings of the question find other relevant passages. Do not repeat a query.
+  - If the question rules something out, write (- ...) with every common form of it, and grade such passages 0.
+
+Grades, for every passage you are shown:
+  3  the passage is dedicated to the question and contains the exact answer
+  2  the passage has some answer for the question, but it may be unclear or hidden among other information
+  1  the passage is related to the question but does not answer it
+  0  the passage has nothing to do with the question
+
+Answer every step with exactly one JSON object and nothing else:
+  {"judgments": {"<doc id>": [<grade>, "<reason, at most 10 words>"], ...}, "action": "search", "query": "<Boolean query>"}
+  {"judgments": {...}, "action": "more", "search": <number of an earlier search>}
+  {"judgments": {...}, "action": "read", "doc": "<doc id>"}
+  {"judgments": {...}, "action": "stop"}
+"judgments" grades every passage shown to you since your last answer (use {} when there are none). "more" shows the next results of that search; "read" shows a whole passage. Stop when more searching is unlikely to find more passages that answer the question, or when you cannot find anything more. You have a limited number of steps, so do not waste them."""
+
+AGENT_PROMPTS = {'scifact': AGENT_PROMPT, 'web': WEB_AGENT_PROMPT}
+
+
+def prompt_sha256(prompt=AGENT_PROMPT):
+    return hashlib.sha256(prompt.encode('utf-8')).hexdigest()
 
 
 def parse_action(answer):
@@ -91,9 +126,9 @@ INVALID_ACTION = ('That action could not be carried out (unknown action, missing
 class Session:
     """One request's search: the transcript, the searches, the graded documents and what the model must grade."""
 
-    def __init__(self, qid, request):
+    def __init__(self, qid, request, prompt=AGENT_PROMPT):
         self.qid, self.request = qid, request
-        self.messages = [{'role': 'system', 'content': AGENT_PROMPT}, {'role': 'user', 'content': f'Request: {request}'}]
+        self.messages = [{'role': 'system', 'content': prompt}, {'role': 'user', 'content': f'Request: {request}'}]
         self.searches = []          # [{'query', 'docs', 'size', 'error', 'next'}]
         self.judged = {}            # doc -> {'grade', 'reason', 'order', 'call'}
         self.shown = []             # docs shown since the last answer, to be graded now
@@ -175,11 +210,12 @@ class Session:
         return head + '\n' + '\n'.join(lines)
 
 
-def search_agent(requests, llm, max_calls):
+def search_agent(requests, llm, max_calls, documents=None, prompt=AGENT_PROMPT):
     """E4 for [(query_id, request)]. All sessions advance one call at a time together, so each step's new queries
-    run in one engine call. Returns {query_id: Session}."""
-    documents = load_documents()
-    sessions = {qid: Session(qid, text) for qid, text in requests}
+    run in one engine call. documents: {doc id: text} (default SciFact's; MS MARCO: rag24.Documents()).
+    Returns {query_id: Session}."""
+    documents = load_documents() if documents is None else documents
+    sessions = {qid: Session(qid, text, prompt) for qid, text in requests}
     for step in range(max_calls):
         active = [s for s in sessions.values() if not s.done]
         if not active:

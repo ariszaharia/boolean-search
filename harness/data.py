@@ -3,6 +3,8 @@
 File format, one judgment per line:  query_id <TAB> doc_id <TAB> relevance
 Split names: "train" (our dev set) and "test" (held out, used only for final numbers), and "targeted" (the frozen
 targeted constraint set, data/targeted/qrels.tsv from api/targeted_build.py; query ids t001 to t100).
+MS MARCO V2.1 (TREC 2024 RAG, api/prep_rag24.py): "rag24-dev" (215 topics, for development) and "rag24-test"
+(the paper's 86 topics); UMBRELA grades 0-3.
 
 The targeted set is always reported by group (load_groups), never as one pool of 100: its four categories ask
 different questions (hypotheses.md, H1 to H3).
@@ -11,7 +13,7 @@ import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 DATA_DIR = os.path.join(ROOT, 'data')
-SPLITS = ('train', 'test', 'targeted')
+SPLITS = ('train', 'test', 'targeted', 'rag24-dev', 'rag24-test')
 TARGETED_QUERIES = os.path.join(DATA_DIR, 'targeted', 'queries.tsv')
 # "Constraint queries" in hypotheses.md (H1) = the first three categories; the fourth is paraphrase (H2).
 CONSTRAINT_CATEGORIES = ('exclusion', 'phrase', 'identifier')
@@ -37,7 +39,11 @@ def read_qrels(path):
 def load_qrels(split):
     if split not in SPLITS:
         raise ValueError(f'split must be one of {SPLITS}, got {split!r}')
-    if split == 'targeted':
+    if split.startswith('rag24-'):
+        path = os.path.join(DATA_DIR, 'rag24', f'qrels_{split.split("-")[1]}.tsv')
+        if not os.path.isfile(path):
+            raise FileNotFoundError(f'Missing {path}. Run python api/prep_rag24.py first.')
+    elif split == 'targeted':
         path = os.path.join(DATA_DIR, 'targeted', 'qrels.tsv')
         if not os.path.isfile(path):
             raise FileNotFoundError(f'Missing {path}. Run python api/targeted_build.py --final first.')

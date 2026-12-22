@@ -1,0 +1,14 @@
+{
+ "system": "B3",
+ "split": "rag24-dev",
+ "n_queries": 215,
+ "k": 100,
+ "queries_sha256": "6c61c2f60d03e475d1720a5a6582be7037f0ba8cba13f32cb4d88ec496ae5231",
+ "description": "dense retrieval, RepLLaMA, public run (LDI-lab/trec-rag-2024)",
+ "source": "https://huggingface.co/datasets/LDI-lab/trec-rag-2024/resolve/main/repllama.top1000.rag24.test.jsonl",
+ "source_sha256": "8d4231ec6eeb9877dc23a7e28bf805bac11066bdbbd7df93c27f304d4a4f1acd",
+ "corpus": "MS MARCO V2.1 segmented (as indexed by whoever made the run)",
+ "git_commit": "1987577715c355b26a774b192a5758a5b685cfe3",
+ "git_dirty": true,
+ "run_at": "2026-12-22T17:36:57"
+}

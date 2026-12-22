@@ -57,7 +57,7 @@ int main(int argc, char** argv) {
         if (n_words == 0) continue;
         query += ")";
 
-        std::vector<SearchResult> ranked = scorer.score(index.search(query), query);
+        std::vector<SearchResult> ranked = scorer.score(index.search(query), query, k);
         size_t shown = std::min(k, ranked.size());
         for (size_t i = 0; i < shown; i++) {
             out << qid << '\t' << (i + 1) << '\t' << ranked[i].doc_id << '\t' << ranked[i].score << '\n';

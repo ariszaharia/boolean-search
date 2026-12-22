@@ -71,7 +71,7 @@ int main(int argc, char** argv) {
         if (matched.empty()) { n_empty++; continue; }
 
         std::vector<SearchResult> ranked = (ranking == "ssr") ? ssr.score(matched, query)
-                                                              : scorer.score(matched, query);
+                                                              : scorer.score(matched, query, k);
         size_t shown = std::min(k, ranked.size());
         for (size_t i = 0; i < shown; i++) {
             run << qid << '\t' << (i + 1) << '\t' << ranked[i].doc_id << '\t' << ranked[i].score << '\n';
