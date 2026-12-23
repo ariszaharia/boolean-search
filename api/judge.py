@@ -153,11 +153,17 @@ def holes(args, llm):
                     if not p.endswith(('_sizes.tsv', '_failures.tsv'))})
     if not paths:
         sys.exit(f'No run matches {args.runs}')
+    only = None
+    if args.topics_from:
+        with open(os.path.join(ROOT, args.topics_from), encoding='utf-8') as f:
+            only = {line.split('\t', 1)[0] for line in f if line.strip()}
     pairs, seen = [], set()
     for path in paths:
         with open(path, encoding='utf-8') as f:
             for line in f:
                 qid, rank, doc, _ = line.rstrip('\n').split('\t')
+                if only is not None and qid not in only:
+                    continue
                 if int(rank) <= args.depth and (qid, doc) not in known and (qid, doc) not in seen:
                     seen.add((qid, doc))
                     pairs.append((qid, doc))
@@ -171,6 +177,7 @@ def holes(args, llm):
     counts = collections.Counter(grades.values())
     print(f'Graded {len(grades)} pairs: ' + ', '.join(f'grade {g}: {counts[g]}' for g in range(4)))
     return {'runs': [os.path.relpath(p, ROOT) for p in paths], 'depth': args.depth, 'pairs': len(pairs),
+            'topics_from': args.topics_from,
             'grades': {g: counts[g] for g in range(4)}}
 
 
@@ -227,6 +234,7 @@ def main():
     ap.add_argument('--split', required=True, choices=['rag24-dev', 'rag24-test', 'dl19', 'dl20'])
     ap.add_argument('--runs', nargs='+', default=[], help='holes: run files (globs, relative to the repository)')
     ap.add_argument('--depth', type=int, default=10)
+    ap.add_argument('--topics-from', help='holes: only the topics of this run file (e.g. a development sample)')
     ap.add_argument('--n', type=int, default=300, help='calibrate: pairs in all (the same number per grade)')
     ap.add_argument('--model', default='gpt-6-luna', choices=sorted(MODELS))
     ap.add_argument('--max-cost', type=float, required=True)
