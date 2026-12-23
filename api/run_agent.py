@@ -99,6 +99,8 @@ def main():
     ap.add_argument('--sample', type=int, help='development: N train claims (not targeted, not examples)')
     ap.add_argument('--part', choices=['a', 'b', 'c'], default='a')
     ap.add_argument('--max-cost', type=float, help='paid models: dollars this run may spend')
+    ap.add_argument('--max-judged', type=int, default=MAX_JUDGED,
+                    help=f'graded documents per request before the search stops (default {MAX_JUDGED}; Vole: 50)')
     args = ap.parse_args()
     if args.sample and args.split not in ('train', 'rag24-dev'):
         raise SystemExit('--sample is for development, on train (SciFact) or rag24-dev (MS MARCO) only.')
@@ -121,7 +123,8 @@ def main():
     print(f'E4: {len(queries)} requests, model {args.model}, up to {args.budget} calls each')
     try:
         sessions = search_agent([(qid, text) for qid, text, _ in queries], llm, args.budget,
-                                documents=web.Documents() if web else None, prompt=prompt)
+                                documents=web.Documents() if web else None, prompt=prompt,
+                                max_judged=args.max_judged)
     finally:
         print(llm.summary())
 
@@ -135,7 +138,7 @@ def main():
             'queries_sha256': file_sha256(queries_path(args.split)),
             'model_alias': args.model, 'model': config['model'], 'model_version': config['version'],
             'request_settings': llm.settings, 'budget': args.budget, 'budgets_reported': budgets,
-            'show_n': SHOW_N, 'snippet_words': SNIPPET_WORDS, 'max_judged': MAX_JUDGED, 'engine_ranking': RANKING,
+            'show_n': SHOW_N, 'snippet_words': SNIPPET_WORDS, 'max_judged': args.max_judged, 'engine_ranking': RANKING,
             'prompt_sha256': prompt_sha256(prompt), 'agent_prompt': prompt,
             'model_calls': llm.calls, 'cache_hits': llm.cache_hits, 'calls_per_request_mean': sum(calls) / len(calls),
             'stop_reasons': dict(collections.Counter(s.stop_reason for s in sessions.values())),

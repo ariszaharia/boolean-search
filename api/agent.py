@@ -13,7 +13,8 @@ As in the paper:
 Adapted to SciFact (a claim has 1 or 2 relevant abstracts, not dozens; abstracts are short; the budget is small):
   - A query or "more" shows SHOW_N results at a time, each as its first SNIPPET_WORDS words (title and start), not one
     200-word snippet per call.
-  - At most max_calls model calls (the run's budget) and MAX_JUDGED graded documents per request.
+  - At most max_calls model calls (the run's budget) and MAX_JUDGED graded documents per request (a run may set
+    another limit: max_judged).
   - Development (train only, results/agent_dev_log.tsv): v1 searched too narrowly (74 of 144 searches empty, 3.7
     documents graded per claim); v2 tells the model to start broad and narrow only on many results, shows 5 results
     instead of 3, and runs up to 20 calls.
@@ -126,8 +127,8 @@ INVALID_ACTION = ('That action could not be carried out (unknown action, missing
 class Session:
     """One request's search: the transcript, the searches, the graded documents and what the model must grade."""
 
-    def __init__(self, qid, request, prompt=AGENT_PROMPT):
-        self.qid, self.request = qid, request
+    def __init__(self, qid, request, prompt=AGENT_PROMPT, max_judged=MAX_JUDGED):
+        self.qid, self.request, self.max_judged = qid, request, max_judged
         self.messages = [{'role': 'system', 'content': prompt}, {'role': 'user', 'content': f'Request: {request}'}]
         self.searches = []          # [{'query', 'docs', 'size', 'error', 'next'}]
         self.judged = {}            # doc -> {'grade', 'reason', 'order', 'call'}
@@ -165,8 +166,8 @@ class Session:
             self.observe(f'[doc {action["doc"]}] {documents[str(action["doc"])]}')
         else:
             self.observe(INVALID_ACTION)
-        if len(self.judged) >= MAX_JUDGED and not self.done:
-            self.finish(f'{MAX_JUDGED} documents graded')
+        if len(self.judged) >= self.max_judged and not self.done:
+            self.finish(f'{self.max_judged} documents graded')
         return query
 
     def record_judgments(self, action):
@@ -210,12 +211,12 @@ class Session:
         return head + '\n' + '\n'.join(lines)
 
 
-def search_agent(requests, llm, max_calls, documents=None, prompt=AGENT_PROMPT):
+def search_agent(requests, llm, max_calls, documents=None, prompt=AGENT_PROMPT, max_judged=MAX_JUDGED):
     """E4 for [(query_id, request)]. All sessions advance one call at a time together, so each step's new queries
     run in one engine call. documents: {doc id: text} (default SciFact's; MS MARCO: rag24.Documents()).
     Returns {query_id: Session}."""
     documents = load_documents() if documents is None else documents
-    sessions = {qid: Session(qid, text, prompt) for qid, text in requests}
+    sessions = {qid: Session(qid, text, prompt, max_judged) for qid, text in requests}
     for step in range(max_calls):
         active = [s for s in sessions.values() if not s.done]
         if not active:

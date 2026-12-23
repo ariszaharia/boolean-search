@@ -81,7 +81,7 @@ CACHE_DIR = os.path.join(ROOT, 'results', 'llm_cache')
 # max_cost (default DEFAULT_MAX_COST), or once everything ever logged on the model's account reaches the account's
 # limit: the development limit for development runs (so the rest stays for the full runs), the total otherwise.
 DEFAULT_MAX_COST = 1.0
-SPEND_LIMITS = {'openai': {'development': 1.80, 'total': 4.90},
+SPEND_LIMITS = {'openai': {'development': 2.40, 'total': 4.90},   # development raised from 1.80 (2026-12-23, Aris: Luna agent dev test at budget 50)
                 'openrouter': {'development': 1.00, 'total': 9.50}}
 RATE_LIMIT_WAITS = [30, 60, 120]   # seconds to wait after each 429 before giving up (a daily limit does not clear)
 BUSY_WAITS = [30, 60, 120, 300, 600]   # seconds to wait after each 503 (the free tier's "high demand")
