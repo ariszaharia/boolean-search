@@ -12,6 +12,8 @@ Writes  results/runs/<system>_<split>.tsv            the run: top 100 by BM25 in
 
 MS MARCO V2.1 (--split rag24-dev or rag24-test): the web prompt (planner.py), the engine on the index in shards,
 runs written with V2.1 docids (api/rag24.py); development on rag24-dev only (--sample works there too).
+MS MARCO v1 with TREC DL 2019/2020 (--split dl19 or dl20): the same web prompt, the engine on the v1 index in shards
+(api/trecdl.py); no development split.
 
 Development: --sample N runs N train claims that are neither base claims of the targeted set nor prompt examples,
 writes to results/dev/ instead, prints a short summary and adds it to results/prompt_dev_log.tsv (committed: the
@@ -30,7 +32,7 @@ import statistics
 import sys
 
 import engine
-import rag24
+from collections_for import WEB_SPLITS, web_collection
 from common import K, K1, B, RESULTS, ROOT, corpus_sha256, file_sha256, git_state, load_queries, queries_path, \
     write_json
 from dev_sample import SAMPLE_SEED, dev_sample
@@ -54,7 +56,7 @@ def dev_summary(out_path, qids, retried, split='train'):
     grade 2 or 3, of 0-3)."""
     sys.path.insert(0, ROOT)
     from harness.data import load_qrels
-    least = 2 if rag24.is_rag24(split) else 1
+    least = 2 if split in WEB_SPLITS else 1
     relevant = {q: {d for d, rel in docs.items() if rel >= least} for q, docs in load_qrels(split).items()}
     sizes = {qid: int(size) for qid, size in engine.read_rows(os.path.splitext(out_path)[0] + '_sizes.tsv', 2)}
     ranked = read_ranked(out_path)
@@ -91,7 +93,7 @@ def log_dev(summary, args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--system', default='E1', choices=['E1', 'E2'])
-    ap.add_argument('--split', required=True, choices=['train', 'test', 'targeted', 'rag24-dev', 'rag24-test'])
+    ap.add_argument('--split', required=True, choices=['train', 'test', 'targeted', 'rag24-dev', 'rag24-test', 'dl19', 'dl20'])
     ap.add_argument('--model', default='qwen2.5-7b', choices=sorted(MODELS))
     ap.add_argument('--sample', type=int, help='development: N random train claims (not targeted, not examples)')
     ap.add_argument('--part', choices=['a', 'b', 'c'], default='a',
@@ -104,8 +106,9 @@ def main():
         raise SystemExit('--sample is for development, on train (SciFact) or rag24-dev (MS MARCO) only.')
     kind = prompt_kind(args.split)
     examples = [example[0] for example in PROMPTS[kind][1]]
-    if rag24.is_rag24(args.split):
-        rag24.activate()
+    web = web_collection(args.split)
+    if web:
+        web.activate()
 
     commit, dirty = git_state()
     queries = load_queries(args.split)
@@ -142,9 +145,9 @@ def main():
         plans, records, relax_info = e1, e1, {}
     settings = engine.run_system([(qid, plans[qid]['query']) for qid, _, _ in queries], out_path, args.split,
                                  args.system)
-    if rag24.is_rag24(args.split):
-        rag24.convert_run(out_path)
-        corpus = rag24.corpus_fingerprint()
+    if web:
+        web.convert_run(out_path)
+        corpus = web.corpus_fingerprint()
     else:
         corpus = {'corpus': 'data/scifact.tsv', 'corpus_sha256': corpus_sha256()}
 

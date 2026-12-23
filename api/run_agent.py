@@ -10,6 +10,8 @@ Development: --sample N --part a|b|c, as in run_planner.py (train claims only, r
 run in results/agent_dev_log.tsv.
 MS MARCO V2.1 (--split rag24-dev or rag24-test): the web prompt (agent.py), the engine on the index in shards, the
 segments' texts from the text store, runs written with V2.1 docids (api/rag24.py); development on rag24-dev only.
+MS MARCO v1 with TREC DL 2019/2020 (--split dl19 or dl20): the same web prompt, the v1 index and passages
+(api/trecdl.py).
 
     venv\\Scripts\\python.exe api/run_agent.py --split targeted --model gpt-6-luna
 """
@@ -20,7 +22,7 @@ import json
 import os
 import sys
 
-import rag24
+from collections_for import web_collection
 from agent import (AGENT_PROMPTS, ANSWER_TOKENS, MAX_JUDGED, RANKING, SHOW_N, SNIPPET_WORDS, prompt_sha256, ranking,
                    search_agent)
 from common import RESULTS, ROOT, corpus_sha256, file_sha256, git_state, load_queries, queries_path, write_json
@@ -31,7 +33,8 @@ from llm import LLM, MODELS
 def write_runs(sessions, queries, budgets, out_dir, model, split):
     """One run file per budget: the documents graded within that many calls, by grade, then by discovery order
     (MS MARCO: with V2.1 docids)."""
-    name = rag24.docid if rag24.is_rag24(split) else str
+    web = web_collection(split)
+    name = web.docid if web else str
     paths = {}
     for b in budgets:
         paths[b] = os.path.join(out_dir, f'E4-b{b}-{model}_{split}.tsv')
@@ -56,9 +59,10 @@ def log_dev(args, meta, sessions, queries, budgets):
     """Development: how often a relevant document is in the top 10 per budget, and one line in the agent's log."""
     sys.path.insert(0, ROOT)
     from harness.data import load_qrels
-    if rag24.is_rag24(args.split):   # a segment of grade 2 or 3 (of 0-3)
+    web = web_collection(args.split)
+    if web:   # a passage of grade 2 or 3 (of 0-3)
         good = {q: {d for d, g in docs.items() if g >= 2} for q, docs in load_qrels(args.split).items()}
-        relevant = lambda qid, doc: rag24.docid(doc) in good.get(qid, set())
+        relevant = lambda qid, doc: web.docid(doc) in good.get(qid, set())
     else:
         qrels = load_qrels('train')
         relevant = lambda qid, doc: doc in qrels.get(qid, {})
@@ -86,7 +90,7 @@ def log_dev(args, meta, sessions, queries, budgets):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--split', required=True, choices=['train', 'test', 'targeted', 'rag24-dev', 'rag24-test'])
+    ap.add_argument('--split', required=True, choices=['train', 'test', 'targeted', 'rag24-dev', 'rag24-test', 'dl19', 'dl20'])
     ap.add_argument('--model', default='gpt-6-sol', choices=sorted(MODELS))
     # Defaults = hypotheses.md, clarification of 2026-11-24 (E4): at most 10 calls; budgets 3, 5 and 10 reported.
     ap.add_argument('--budget', type=int, default=10, help='model calls per request (the largest budget)')
@@ -98,10 +102,10 @@ def main():
     args = ap.parse_args()
     if args.sample and args.split not in ('train', 'rag24-dev'):
         raise SystemExit('--sample is for development, on train (SciFact) or rag24-dev (MS MARCO) only.')
-    web = rag24.is_rag24(args.split)
+    web = web_collection(args.split)
     prompt = AGENT_PROMPTS['web' if web else 'scifact']
     if web:
-        rag24.activate()
+        web.activate()
     budgets = sorted({int(b) for b in args.report.split(',') if int(b) <= args.budget} | {args.budget})
 
     commit, dirty = git_state()
@@ -117,7 +121,7 @@ def main():
     print(f'E4: {len(queries)} requests, model {args.model}, up to {args.budget} calls each')
     try:
         sessions = search_agent([(qid, text) for qid, text, _ in queries], llm, args.budget,
-                                documents=rag24.Documents() if web else None, prompt=prompt)
+                                documents=web.Documents() if web else None, prompt=prompt)
     finally:
         print(llm.summary())
 
@@ -127,7 +131,7 @@ def main():
     config = MODELS[args.model]
     meta = {'system': 'E4', 'split': args.split, 'n_queries': len(queries), 'sample': args.sample,
             'part': args.part if args.sample else None, 'sample_seed': SAMPLE_SEED if args.sample else None,
-            **(rag24.corpus_fingerprint() if web else {'corpus': 'data/scifact.tsv', 'corpus_sha256': corpus_sha256()}),
+            **(web.corpus_fingerprint() if web else {'corpus': 'data/scifact.tsv', 'corpus_sha256': corpus_sha256()}),
             'queries_sha256': file_sha256(queries_path(args.split)),
             'model_alias': args.model, 'model': config['model'], 'model_version': config['version'],
             'request_settings': llm.settings, 'budget': args.budget, 'budgets_reported': budgets,

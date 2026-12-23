@@ -115,8 +115,8 @@ PROMPTS = {'scifact': (SYSTEM_PROMPT, EXAMPLES), 'web': (WEB_SYSTEM_PROMPT, WEB_
 
 
 def prompt_kind(split):
-    """The planner prompt for a split: the web one for MS MARCO (rag24-*), else SciFact's."""
-    return 'web' if split.startswith('rag24-') else 'scifact'
+    """The planner prompt for a split: the web one for MS MARCO (rag24-*, V2.1; dl19, dl20, v1), else SciFact's."""
+    return 'web' if split.startswith('rag24-') or split in ('dl19', 'dl20') else 'scifact'
 
 
 def base_messages(kind='scifact'):

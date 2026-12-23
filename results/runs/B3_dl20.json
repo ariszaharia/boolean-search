@@ -1,0 +1,14 @@
+{
+ "system": "B3",
+ "split": "dl20",
+ "n_queries": 54,
+ "k": 100,
+ "queries_sha256": "5225311298875d7bcdadbd99ae507b805f39d4fd9e8fc8bf145b130bca531766",
+ "description": "dense retrieval, TAS-B (DistilBERT KD TASB), public RanxHub run reproduced with Pyserini",
+ "source": "https://ranxhub.s3.eu-central-1.amazonaws.com/msmarco-passage/trec-dl-2020/ranxhub/distilbert-kd-tasb.rh",
+ "decoded_sha256": "0a8b678dcf8d3419efd0ea061b71b45e637df1058bb87eefeb2b1a31049e07be",
+ "corpus": "MS MARCO v1 passages (as indexed by whoever made the run)",
+ "git_commit": "9ec74687c214c79d405f28d9a513e564d9d223a4",
+ "git_dirty": true,
+ "run_at": "2026-12-23T23:21:08"
+}
