@@ -7,7 +7,9 @@ The engine numbers the segments 0, 1, 2, ... in the order of the tar. Runs are w
 (msmarco_v2.1_doc_<file>_<offset>#<segment>_<offset>), which is what the judgments use.
 """
 import hashlib
+import json
 import os
+import re
 import sys
 
 import engine
@@ -54,6 +56,42 @@ def store():
 
 def docid(engine_id):
     return store().get(int(engine_id))['docid']
+
+
+DOCID = re.compile(r'msmarco_v2\.1_doc_(\d+)_(\d+)#(\d+)_(\d+)$')
+_files = None
+
+
+def engine_id(v21_docid):
+    """The engine id of a V2.1 docid: a binary search in the segments of its tar file (within a file the segments
+    come in the order of (document offset, segment number); checked on 18,060 pairs, 2026-12-24). The id found is
+    checked to have exactly this docid, so a docid outside the collection raises KeyError, never a wrong text."""
+    global _files
+    if _files is None:
+        with open(MANIFEST, encoding='utf-8') as f:
+            _files = {re.search(r'_(\d+)\.json\.gz$', x['file']).group(1): x for x in json.load(f)['files']}
+    match = DOCID.match(v21_docid)
+    if not match or match.group(1) not in _files:
+        raise KeyError(v21_docid)
+    key = (int(match.group(2)), int(match.group(3)))
+    entry = _files[match.group(1)]
+    lo, hi = entry['first_id'], entry['first_id'] + entry['segments'] - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        found = DOCID.match(store().get(mid)['docid'])
+        here = (int(found.group(2)), int(found.group(3)))
+        if here == key:
+            if store().get(mid)['docid'] != v21_docid:
+                raise KeyError(v21_docid)
+            return mid
+        lo, hi = (mid + 1, hi) if here < key else (lo, mid - 1)
+    raise KeyError(v21_docid)
+
+
+def text_of(v21_docid):
+    """Title and segment of a V2.1 docid (the text the engine indexes, as Documents gives the agent)."""
+    record = store().get(engine_id(v21_docid))
+    return f'{record["title"]} {record["segment"]}'.strip()
 
 
 class Documents:

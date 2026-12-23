@@ -69,7 +69,9 @@ Answer every step with exactly one JSON object and nothing else:
 
 # MS MARCO V2.1 (TREC 2024 RAG topics): the same agent, told about web passages and many relevant passages per
 # question; the grades are UMBRELA's (the scale of the track's judgments). Draft of 2026-12-22, developed only on
-# rag24-dev. The example query is not about any topic.
+# rag24-dev. The example query is not about any topic. v2 (2026-12-24): the last paragraph asks it to find as many
+# passages of grade 2 or 3 as it can and to stop only after several searches find nothing new (as the Vole paper's
+# instructions); v1 stopped by itself after about 4 searches (dev part a: 8.1 calls, 18 of 20 stopped).
 WEB_AGENT_PROMPT = """You are a search agent. You look for web passages that answer a question someone asked a web search engine, in a corpus of about 113 million passages (each is the title of a web page and about 170 words of its text). A question usually has many relevant passages, often dozens, and they word things in many different ways.
 
 Your only search tool is an exact-match Boolean engine. Query language (prefix notation; every operator goes inside parentheses):
@@ -97,7 +99,8 @@ Answer every step with exactly one JSON object and nothing else:
   {"judgments": {...}, "action": "more", "search": <number of an earlier search>}
   {"judgments": {...}, "action": "read", "doc": "<doc id>"}
   {"judgments": {...}, "action": "stop"}
-"judgments" grades every passage shown to you since your last answer (use {} when there are none). "more" shows the next results of that search; "read" shows a whole passage. Stop when more searching is unlikely to find more passages that answer the question, or when you cannot find anything more. You have a limited number of steps, so do not waste them."""
+"judgments" grades every passage shown to you since your last answer (use {} when there are none). "more" shows the next results of that search; "read" shows a whole passage.
+Your goal is to find as many passages of grade 2 or 3 as you can: a question usually has dozens. After a search that found good passages, use "more" to see its next results; then search again with other wordings, other aspects of the question, or the words you saw in good passages. Stop only when several searches in a row, with different wordings, have found no new passage of grade 2 or 3."""
 
 AGENT_PROMPTS = {'scifact': AGENT_PROMPT, 'web': WEB_AGENT_PROMPT}
 
