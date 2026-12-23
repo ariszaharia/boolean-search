@@ -1,0 +1,18 @@
+{
+ "system": "B2",
+ "split": "dl20",
+ "n_queries": 54,
+ "k": 100,
+ "queries_sha256": "5225311298875d7bcdadbd99ae507b805f39d4fd9e8fc8bf145b130bca531766",
+ "k1": 1.2,
+ "b": 0.75,
+ "query_input": "engine words (lowercase, split on non-alphanumeric)",
+ "query": "(+ word1 word2 ...)",
+ "analyzer": "engine tokenizer (lowercase, split on non-alphanumeric; no stemming, no stopwords)",
+ "engine_binary": "cpp\\build\\search_cli.exe",
+ "corpus": "MS MARCO v1 passages (api/msmarco_v1.py)",
+ "corpus_sha256": "8e61271be7e115cf00f5d47b074387413f39ea6f01b9baed161121272efbd371",
+ "git_commit": "1bbb794540b919d5548737d9fd793ae88da5bcd9",
+ "git_dirty": false,
+ "run_at": "2026-12-23T23:51:04"
+}

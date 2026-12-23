@@ -1,0 +1,22 @@
+{
+ "system": "E0",
+ "split": "dl19",
+ "n_queries": 43,
+ "k": 100,
+ "queries_sha256": "518992da259fb61f64e4790791df91a7b42ea5773f374aed59220ebb51d58d90",
+ "k1": 1.2,
+ "b": 0.75,
+ "query_input": "engine words (lowercase, split on non-alphanumeric)",
+ "query": "(^ word1 word2 ...)",
+ "sizes_file": "results\\runs\\E0_dl19_sizes.tsv",
+ "failures_file": "results\\runs\\E0_dl19_failures.tsv",
+ "n_ran": 43,
+ "n_empty_set": 21,
+ "n_failed": 0,
+ "engine_binary": "cpp\\build\\boolean_cli.exe",
+ "corpus": "MS MARCO v1 passages (api/msmarco_v1.py)",
+ "corpus_sha256": "8e61271be7e115cf00f5d47b074387413f39ea6f01b9baed161121272efbd371",
+ "git_commit": "1bbb794540b919d5548737d9fd793ae88da5bcd9",
+ "git_dirty": false,
+ "run_at": "2026-12-23T23:50:47"
+}
