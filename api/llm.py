@@ -58,6 +58,15 @@ MODELS = {
                    'version': 'gpt-6-luna created 1789406102', 'params': {'reasoning_effort': 'none'},
                    'price': (0.10, 0.50), 'account': 'openai', 'max_tokens_param': 'max_completion_tokens',
                    'description': 'OpenAI GPT-6 Luna, reasoning effort none, temperature 0'},
+    # The same model with reasoning on (medium), for comparison: the Vole paper's agent (gpt-5.5) leaves reasoning at
+    # the API default and records reasoning tokens. Temperature is not sent (refused with reasoning on); the token cap
+    # counts the hidden reasoning, so it is raised well above the agent's answer length.
+    'gpt-6-luna-think': {'model': 'gpt-6-luna', 'base_url': 'https://api.openai.com/v1', 'api_key_env': 'OPENAI_API_KEY',
+                         'version': 'gpt-6-luna created 1789406102',
+                         'params': {'reasoning_effort': 'medium', 'temperature': None},
+                         'max_tokens': 8000, 'price': (0.10, 0.50), 'account': 'openai',
+                         'max_tokens_param': 'max_completion_tokens',
+                         'description': 'OpenAI GPT-6 Luna, reasoning effort medium, default temperature'},
     # Open weights (MIT license), paid through OpenRouter; suggested by an advisor (an open model next to GPT-6
     # Luna). The id carries a date, so the weights do not change under it. OpenRouter sends a request to one of many
     # providers, some serving compressed (fp8/fp4) weights: the request is pinned to DeepSeek's own endpoint with no
@@ -102,7 +111,7 @@ def request_settings(alias, max_tokens=None):
     if config.get('seed', True):
         settings['seed'] = SEED
     settings.update(config.get('params', {}))
-    return settings
+    return {k: v for k, v in settings.items() if v is not None}   # a None param is left out of the request
 
 
 def get_json(url, headers=None):
