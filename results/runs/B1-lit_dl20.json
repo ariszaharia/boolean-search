@@ -1,0 +1,16 @@
+{
+ "system": "B1-lit",
+ "split": "dl20",
+ "n_queries": 54,
+ "k": 100,
+ "queries_sha256": "5225311298875d7bcdadbd99ae507b805f39d4fd9e8fc8bf145b130bca531766",
+ "k1": 0.9,
+ "b": 0.4,
+ "query_input": "raw query text",
+ "analyzer": "Pyserini default (Porter stemming, English stopwords removed)",
+ "index": "Pyserini prebuilt msmarco-v1-passage",
+ "pyserini_version": "2.4.0",
+ "git_commit": "e5594f7a6ca8ed15dbfdba45b3d4e8f63b0293c9",
+ "git_dirty": false,
+ "run_at": "2026-12-23T23:25:27"
+}

@@ -1,0 +1,22 @@
+{
+ "system": "E0",
+ "split": "rag24-test",
+ "n_queries": 86,
+ "k": 100,
+ "queries_sha256": "116b85490dd9ea76544f4d4a217cd7e2fc40bc82a936bee89983a483488acfc0",
+ "k1": 1.2,
+ "b": 0.75,
+ "query_input": "engine words (lowercase, split on non-alphanumeric)",
+ "query": "(^ word1 word2 ...)",
+ "sizes_file": "results\\runs\\E0_rag24-test_sizes.tsv",
+ "failures_file": "results\\runs\\E0_rag24-test_failures.tsv",
+ "n_ran": 86,
+ "n_empty_set": 59,
+ "n_failed": 0,
+ "engine_binary": "cpp\\build\\boolean_cli.exe",
+ "corpus": "MS MARCO V2.1 segmented, title + segment (api/msmarco_v21.py)",
+ "corpus_sha256": "f9097725224930526a5ebd4c2e8a8652029ec51c21b4dffa791430c7634607ca",
+ "git_commit": "9ec74687c214c79d405f28d9a513e564d9d223a4",
+ "git_dirty": false,
+ "run_at": "2026-12-23T23:27:08"
+}
