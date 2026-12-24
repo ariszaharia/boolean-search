@@ -549,3 +549,13 @@
 {"topic": "2024-38379", "docid": "msmarco_v2.1_doc_27_1177335276#0_2363644447", "grade": 2, "valid": true, "answer": "##final score: 2"}
 {"topic": "2024-38379", "docid": "msmarco_v2.1_doc_56_364644155#7_760560547", "grade": 1, "valid": true, "answer": "##final score: 1"}
 {"topic": "2024-38379", "docid": "msmarco_v2.1_doc_56_364644155#8_760563084", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-225026", "docid": "msmarco_v2.1_doc_08_1213323566#0_2180434592", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-44754", "docid": "msmarco_v2.1_doc_53_502866027#16_1004349357", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-44754", "docid": "msmarco_v2.1_doc_23_959625294#7_2133288948", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-44754", "docid": "msmarco_v2.1_doc_53_489507516#7_978212144", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-225026", "docid": "msmarco_v2.1_doc_44_1061947996#0_2197141856", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-44754", "docid": "msmarco_v2.1_doc_50_1047923290#12_1782879445", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-44754", "docid": "msmarco_v2.1_doc_03_1565467870#8_2631544131", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-44754", "docid": "msmarco_v2.1_doc_07_1205514570#4_2171028013", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-44754", "docid": "msmarco_v2.1_doc_03_1565467870#9_2631545309", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-225026", "docid": "msmarco_v2.1_doc_06_1568374527#4_2238387983", "grade": 1, "valid": true, "answer": "##final score: 1"}

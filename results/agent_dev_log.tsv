@@ -8,3 +8,4 @@ time	model	prompt_sha256	part	n	show_n	budget	found_top10_by_budget	calls_mean	s
 2026-12-24T00:34:14	gpt-6-luna	9795f0db9205d292	a	20	5	50	b3=12 b5=16 b10=18 b20=18 b30=18 b50=18	14.4	186	10	47.0	0.138	web agent prompt v2 (find as many grade 2-3 as possible; stop only after several searches find nothing new), budget 50, max judged 50
 2026-12-24T00:56:36	gpt-6-luna-think	9795f0db9205d292	a	20	5	50	b3=13 b5=16 b10=17 b20=17 b30=17 b50=17	12.7	177	7	50.9	0.1217	web agent prompt v2, Luna reasoning medium
 2026-12-24T03:09:39	deepseek-v4.1-flash-think	9795f0db9205d292	a	20	5	50	b3=13 b5=15 b10=15 b20=15 b30=15 b50=15	16.6	266	35	46.0	0.1061	web agent prompt v2, DeepSeek V4.1 Flash thinking on
+2026-12-24T12:39:33	deepseek-v4.1-flash-think	9795f0db9205d292	a	20	5	50	b3=15 b5=17 b10=17 b20=17 b30=17 b50=17	12.8	209	21	51.0	0.0043	rerun after the document id fix (2 sessions had every grade dropped)
