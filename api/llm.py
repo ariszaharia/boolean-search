@@ -130,7 +130,7 @@ CACHE_DIR = os.path.join(ROOT, 'results', 'llm_cache')
 # limit: the development limit for development runs (so the rest stays for the full runs), the total otherwise.
 DEFAULT_MAX_COST = 1.0
 SPEND_LIMITS = {'openai': {'development': 2.60, 'total': 4.90},   # development raised from 1.80 (2026-12-23, Aris: Luna agent dev test at budget 50), then 2.40 -> 2.60 (2026-12-24, Aris: holes of the DeepSeek dev test; the final rag24-test run counts too)
-                'openrouter': {'development': 1.00, 'total': 9.50}}
+                'openrouter': {'development': 2.00, 'total': 9.50}}   # development 1.00 -> 2.00 (2026-12-24: the final rag24-test runs and judges count too; Aris: dev test of max judged 100)
 RATE_LIMIT_WAITS = [30, 60, 120]   # seconds to wait after each 429 before giving up (a daily limit does not clear)
 EMPTY_RESPONSE_WAITS = [10, 30, 60]   # seconds to wait after an answer with no choices before asking again
 BUSY_WAITS = [30, 60, 120, 300, 600]   # seconds to wait after each 503 (the free tier's "high demand")
