@@ -9,3 +9,6 @@ time	model	prompt_sha256	part	n	show_n	budget	found_top10_by_budget	calls_mean	s
 2026-12-24T00:56:36	gpt-6-luna-think	9795f0db9205d292	a	20	5	50	b3=13 b5=16 b10=17 b20=17 b30=17 b50=17	12.7	177	7	50.9	0.1217	web agent prompt v2, Luna reasoning medium
 2026-12-24T03:09:39	deepseek-v4.1-flash-think	9795f0db9205d292	a	20	5	50	b3=13 b5=15 b10=15 b20=15 b30=15 b50=15	16.6	266	35	46.0	0.1061	web agent prompt v2, DeepSeek V4.1 Flash thinking on
 2026-12-24T12:39:33	deepseek-v4.1-flash-think	9795f0db9205d292	a	20	5	50	b3=15 b5=17 b10=17 b20=17 b30=17 b50=17	12.8	209	21	51.0	0.0043	rerun after the document id fix (2 sessions had every grade dropped)
+2026-12-24T17:02:56	deepseek-v4.1-flash-think	9795f0db9205d292	a	20	5	50	b3=15 b5=17 b10=17 b20=17 b30=17 b50=17	24.4	394	29	100.5	0.0863	max judged 100 (was 50): more searching before the stop
+2026-12-24T17:34:32	deepseek-v4.1-flash-think	e83be57791732642	a	20	5	50	b3=15 b5=17 b10=18 b20=17 b30=17 b50=17	12.8	183	10	50.4	0.0575	web-fine: score 0-100 within the grade
+2026-12-24T18:21:52	kimi-k3.1-pro-think	9795f0db9205d292	a	20	5	50	b3=15 b5=17 b10=17 b20=17 b30=17 b50=17	14.1	166	8	50.9	0.333	Kimi K3.1 Pro (open weights, thinking on) as the agent, web prompt, max judged 50
