@@ -91,6 +91,18 @@ MODELS = {
                                   'max_tokens': 8000, 'price': (0.15, 0.60), 'account': 'openrouter',
                                   'description': 'DeepSeek V4.1 Flash 1214 (open weights), thinking on, through '
                                                  "OpenRouter, DeepSeek's own endpoint"},
+    # A stronger open model as the agent, a development test (Aris, 2026-12-24: can a newer open model beat dense
+    # significantly under Vole's settings). Thinking on at the default effort, as DeepSeek. Pinned to the cheapest
+    # endpoint; its mxfp4 weights are the format Moonshot serves the model in on its own endpoint.
+    'kimi-k3.1-pro-think': {'model': 'moonshotai/kimi-k3.1-pro', 'base_url': 'https://openrouter.ai/api/v1',
+                            'api_key_env': 'OPENROUTER_API_KEY', 'provider': 'kt/mxfp4',
+                            'version': 'moonshotai/kimi-k3.1-pro via kt/mxfp4', 'seed': False,
+                            'params': {'extra_body': {'provider': {'only': ['kt/mxfp4'], 'allow_fallbacks': False},
+                                                      'reasoning': {'enabled': True}},
+                                       'temperature': None},
+                            'max_tokens': 8000, 'price': (0.30, 8.0), 'account': 'openrouter',
+                            'description': 'Kimi K3.1 Pro (open weights), thinking on, through OpenRouter, '
+                                           'kt endpoint (mxfp4)'},
     # Candidate hole-filling judges, open weights and neither of the two models the agent runs with (Aris,
     # 2026-12-24: the judge must be independent of both; it is chosen by its agreement with the official grades on
     # the rag24-dev calibration sample). Each pinned to one endpoint without 4-bit weights; thinking off where the
@@ -130,7 +142,7 @@ CACHE_DIR = os.path.join(ROOT, 'results', 'llm_cache')
 # limit: the development limit for development runs (so the rest stays for the full runs), the total otherwise.
 DEFAULT_MAX_COST = 1.0
 SPEND_LIMITS = {'openai': {'development': 2.60, 'total': 4.90},   # development raised from 1.80 (2026-12-23, Aris: Luna agent dev test at budget 50), then 2.40 -> 2.60 (2026-12-24, Aris: holes of the DeepSeek dev test; the final rag24-test run counts too)
-                'openrouter': {'development': 2.00, 'total': 9.50}}   # development 1.00 -> 2.00 (2026-12-24: the final rag24-test runs and judges count too; Aris: dev test of max judged 100)
+                'openrouter': {'development': 3.00, 'total': 9.50}}   # development 1.00 -> 2.00 (2026-12-24: the final rag24-test runs and judges count too; Aris: dev test of max judged 100), then 2.00 -> 3.00 (2026-12-24, Aris: Kimi K3.1 Pro agent dev test)
 RATE_LIMIT_WAITS = [30, 60, 120]   # seconds to wait after each 429 before giving up (a daily limit does not clear)
 EMPTY_RESPONSE_WAITS = [10, 30, 60]   # seconds to wait after an answer with no choices before asking again
 BUSY_WAITS = [30, 60, 120, 300, 600]   # seconds to wait after each 503 (the free tier's "high demand")
