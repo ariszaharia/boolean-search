@@ -8,7 +8,8 @@ replacement for gpt-4o, which the track used and which OpenAI retires on 2027-01
 
   holes        every pair in the top --depth (default 10) of the given runs that has no grade yet (official
                judgments; on rag24-test also the Vole paper's hole filling; and pairs already graded here), graded
-               and appended to results/judgments/<split>_holes.tsv (topic, docid, grade)
+               and appended to results/judgments/<split>_holes<judge>.tsv (topic, docid, grade); <judge> is empty
+               for GPT-6 Luna and _<alias> for another judge (--model), which grades every hole on its own
   calibrate    a sample of pairs that have an official grade, the same number per grade (seed fixed), graded
                blind; prints and writes the agreement with the official grades (exact, relevant = grade >= 2,
                Cohen's kappa, confusion table) to results/judgments/<split>_calibration.json
@@ -108,15 +109,22 @@ def topics(split):
     return {qid: text for qid, text, _ in load_queries(split)}
 
 
-def known_grades(split):
-    """{(topic, doc)} that already have a grade: official, the Vole paper's (rag24-test), ours."""
+def suffix(model):
+    """The judge's part of the file names: none for GPT-6 Luna (the first judge; its files keep their names),
+    '_<alias>' for any other (DeepSeek V4.1 Flash became the main judge on 2026-12-24, Aris: the professor wants the
+    results not to rest on a closed-source model). Each judge grades every hole itself, apart from the others."""
+    return '' if model == 'gpt-6-luna' else '_' + model
+
+
+def known_grades(split, model='gpt-6-luna'):
+    """{(topic, doc)} that already have a grade: official, the Vole paper's (rag24-test), this judge's own."""
     sys.path.insert(0, ROOT)
     from harness.data import load_qrels
     known = {(q, d) for q, docs in load_qrels(split).items() for d in docs}
     if split == 'rag24-test' and os.path.isfile(VOLE_QRELS):
         with open(VOLE_QRELS, encoding='utf-8') as f:
             known |= {(p[0], p[2]) for p in (line.split() for line in f) if len(p) == 4}
-    ours = os.path.join(JUDGMENTS, f'{split}_holes.tsv')
+    ours = os.path.join(JUDGMENTS, f'{split}_holes{suffix(model)}.tsv')
     if os.path.isfile(ours):
         with open(ours, encoding='utf-8') as f:
             known |= {tuple(line.split('\t')[:2]) for line in f if line.strip()}
@@ -148,7 +156,7 @@ def grade_pairs(pairs, split, llm, log_path):
 
 
 def holes(args, llm):
-    known = known_grades(args.split)
+    known = known_grades(args.split, args.model)
     paths = sorted({p for pattern in args.runs for p in glob.glob(os.path.join(ROOT, pattern))
                     if not p.endswith(('_sizes.tsv', '_failures.tsv'))})
     if not paths:
@@ -170,8 +178,9 @@ def holes(args, llm):
     print(f'{len(paths)} runs, top {args.depth}: {len(pairs)} pairs without a grade')
     for p in paths:
         print('  ', os.path.relpath(p, ROOT))
-    grades = grade_pairs(pairs, args.split, llm, os.path.join(JUDGMENTS, f'{args.split}_holes.jsonl'))
-    with open(os.path.join(JUDGMENTS, f'{args.split}_holes.tsv'), 'a', encoding='utf-8', newline='\n') as f:
+    tag = suffix(args.model)
+    grades = grade_pairs(pairs, args.split, llm, os.path.join(JUDGMENTS, f'{args.split}_holes{tag}.jsonl'))
+    with open(os.path.join(JUDGMENTS, f'{args.split}_holes{tag}.tsv'), 'a', encoding='utf-8', newline='\n') as f:
         for (qid, doc), grade in grades.items():
             f.write(f'{qid}\t{doc}\t{grade}\n')
     counts = collections.Counter(grades.values())
@@ -206,7 +215,8 @@ def calibrate(args, llm):
             pool = [p for p in pool if p[1] != 'msmarco_v2.1_doc_01_23#45_67']
         sample += rng.sample(pool, min(args.n // len(by_grade), len(pool)))
     rng.shuffle(sample)
-    grades = grade_pairs(sample, args.split, llm, os.path.join(JUDGMENTS, f'{args.split}_calibration.jsonl'))
+    grades = grade_pairs(sample, args.split, llm,
+                         os.path.join(JUDGMENTS, f'{args.split}_calibration{suffix(args.model)}.jsonl'))
     official = [qrels[q][d] for q, d in sample]
     ours = [grades[(q, d)] for q, d in sample]
     rel_off, rel_ours = [g >= 2 for g in official], [g >= 2 for g in ours]
@@ -256,7 +266,7 @@ def main():
               'prompt_sha256': prompt_sha256(), 'model_calls': llm.calls, 'cache_hits': llm.cache_hits,
               'cost_usd': round(llm.cost, 4), 'git_commit': commit, 'git_dirty': dirty,
               'run_at': datetime.datetime.now().isoformat(timespec='seconds')}
-    with open(os.path.join(JUDGMENTS, f'{args.split}_{args.mode}_runs.jsonl'), 'a', encoding='utf-8',
+    with open(os.path.join(JUDGMENTS, f'{args.split}_{args.mode}{suffix(args.model)}_runs.jsonl'), 'a', encoding='utf-8',
               newline='\n') as f:
         f.write(json.dumps(record) + '\n')
 

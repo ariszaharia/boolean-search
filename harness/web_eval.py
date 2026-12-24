@@ -4,9 +4,10 @@ through harness/metrics.py: nDCG@10, nDCG@20 (the paper's and the track's), R@10
 (MS MARCO's grades 0-3: TREC DL counts 2 and 3 as relevant), and Judged@10 (the share of the top 10 that has a grade;
 an unjudged passage counts as not relevant, so a low Judged@10 means the nDCG is a lower bound).
 
-rag24-test is scored twice: with the official UMBRELA grades, and with holes filled: the official grades first, then
-the Vole paper's hole-filling grades (combined.man86.qrels of github.com/claclark/TheVole, in MSMARCO_V21/vole), then
-ours (results/judgments/rag24-test_holes.tsv, when it exists), the first grade of a (topic, passage) pair winning.
+rag24-test is scored with the official UMBRELA grades, and with holes filled, once per hole-filling judge (JUDGES,
+the main one first): the official grades first, then the Vole paper's hole-filling grades (combined.man86.qrels of
+github.com/claclark/TheVole, in MSMARCO_V21/vole), then that judge's (results/judgments/rag24-test_holes*.tsv, when
+it exists), the first grade of a (topic, passage) pair winning.
 
     python -m harness.web_eval --split rag24-test
 Writes results/analysis/web_<split>.md and .json.
@@ -26,7 +27,10 @@ RUNS = os.path.join(ROOT, 'results', 'runs')
 OUT = os.path.join(ROOT, 'results', 'analysis')
 V21 = os.environ.get('MSMARCO_V21', os.path.join(ROOT, '..', 'msmarco_data', 'v21'))
 VOLE_QRELS = os.path.join(V21, 'vole', 'combined.man86.qrels')
-OUR_HOLES = os.path.join(ROOT, 'results', 'judgments', 'rag24-test_holes.tsv')
+JUDGMENTS = os.path.join(ROOT, 'results', 'judgments')
+# Hole-filling judges (api/judge.py), main first: DeepSeek V4.1 Flash (open weights; the main model since 2026-12-24,
+# Aris: the professor wants the results not to rest on a closed-source model), then GPT-6 Luna (the first judge).
+JUDGES = [('DeepSeek', 'rag24-test_holes_deepseek-v4.1-flash.tsv'), ('Luna', 'rag24-test_holes.tsv')]
 # Reference runs read from outside the repository (not systems of the thesis): the Vole paper's published run.
 EXTERNAL = {'rag24-test': {'Vole (paper)': os.path.join(V21, 'vole', 'vole.man86.run')}}
 # Runs that are not systems of the thesis are left out of the tables (the B1-lit check is reported apart).
@@ -69,11 +73,12 @@ def qrel_sets(split):
     official = load_qrels(split)
     sets = {'official': official}
     if split == 'rag24-test' and os.path.isfile(VOLE_QRELS):
-        sources = [official, read_trec_qrels(VOLE_QRELS)]
-        if os.path.isfile(OUR_HOLES):
-            from .data import read_qrels
-            sources.append(read_qrels(OUR_HOLES))
-        sets['holes filled'] = merged(*sources)
+        from .data import read_qrels
+        vole = read_trec_qrels(VOLE_QRELS)
+        for judge, name in JUDGES:
+            path = os.path.join(JUDGMENTS, name)
+            if os.path.isfile(path):
+                sets[f'holes filled, judge {judge}'] = merged(official, vole, read_qrels(path))
     return sets
 
 
