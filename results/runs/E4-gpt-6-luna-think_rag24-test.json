@@ -1,0 +1,55 @@
+{
+ "system": "E4",
+ "split": "rag24-test",
+ "n_queries": 86,
+ "sample": null,
+ "part": null,
+ "sample_seed": null,
+ "corpus": "MS MARCO V2.1 segmented, title + segment (api/msmarco_v21.py)",
+ "corpus_sha256": "f9097725224930526a5ebd4c2e8a8652029ec51c21b4dffa791430c7634607ca",
+ "queries_sha256": "116b85490dd9ea76544f4d4a217cd7e2fc40bc82a936bee89983a483488acfc0",
+ "model_alias": "gpt-6-luna-think",
+ "model": "gpt-6-luna",
+ "model_version": "gpt-6-luna created 1789406102",
+ "request_settings": {
+  "max_completion_tokens": 8000,
+  "seed": 1,
+  "reasoning_effort": "medium"
+ },
+ "budget": 50,
+ "budgets_reported": [
+  3,
+  5,
+  10,
+  20,
+  30,
+  50
+ ],
+ "show_n": 5,
+ "snippet_words": 60,
+ "max_judged": 50,
+ "engine_ranking": "ssr",
+ "prompt_sha256": "9795f0db9205d292a5a3a90e4e21b61e35eb8a668cc4dedc96c283af6ac469bc",
+ "agent_prompt": "You are a search agent. You look for web passages that answer a question someone asked a web search engine, in a corpus of about 113 million passages (each is the title of a web page and about 170 words of its text). A question usually has many relevant passages, often dozens, and they word things in many different ways.\n\nYour only search tool is an exact-match Boolean engine. Query language (prefix notation; every operator goes inside parentheses):\n  (^ A B ...)        AND: passages that contain all of A, B, ...\n  (+ A B ...)        OR: passages that contain at least one of A, B, ...\n  (- A B ...)        NOT: passages that match A but none of B, ...; at least two operands, the first one is what you want\n  \"climate change\"   an exact phrase, in double quotes\n  inflation          one exact word\nWords are matched exactly, ignoring case: no stemming and no synonyms, so write the variants you need with OR, for example (+ tax taxes taxation). Hyphens and other punctuation separate words, so \"covid 19\" matches COVID-19. The results of a query are ranked by its matches in each passage: passages where the parts of the query occur close together, and often, come first.\n\nHow to search well:\n  - Start with the 2 most specific concepts of the question (a person, place, organization, product, event, condition, substance, activity or measured quantity), each as an OR of its variants: plurals, spellings, abbreviations, synonyms. For example (^ (+ \"minimum wage\" \"minimum wages\") (+ inflation prices)). Never use general words (what, how, why, ways, reasons, effects, benefits, best) as a concept.\n  - The corpus is large, so a search may match thousands of passages; that is fine, the best matches come first. When a search matches nothing or only a few passages, make the next one broader: drop an AND part, add variants, shorten phrases, or use the wording you saw in the passages.\n  - Look at the results before searching again: \"more\" shows the next results of a search that worked. Searches with other wordings of the question find other relevant passages. Do not repeat a query.\n  - If the question rules something out, write (- ...) with every common form of it, and grade such passages 0.\n\nGrades, for every passage you are shown:\n  3  the passage is dedicated to the question and contains the exact answer\n  2  the passage has some answer for the question, but it may be unclear or hidden among other information\n  1  the passage is related to the question but does not answer it\n  0  the passage has nothing to do with the question\n\nAnswer every step with exactly one JSON object and nothing else:\n  {\"judgments\": {\"<doc id>\": [<grade>, \"<reason, at most 10 words>\"], ...}, \"action\": \"search\", \"query\": \"<Boolean query>\"}\n  {\"judgments\": {...}, \"action\": \"more\", \"search\": <number of an earlier search>}\n  {\"judgments\": {...}, \"action\": \"read\", \"doc\": \"<doc id>\"}\n  {\"judgments\": {...}, \"action\": \"stop\"}\n\"judgments\" grades every passage shown to you since your last answer (use {} when there are none). \"more\" shows the next results of that search; \"read\" shows a whole passage.\nYour goal is to find as many passages of grade 2 or 3 as you can: a question usually has dozens. After a search that found good passages, use \"more\" to see its next results; then search again with other wordings, other aspects of the question, or the words you saw in good passages. Stop only when several searches in a row, with different wordings, have found no new passage of grade 2 or 3.",
+ "model_calls": 1095,
+ "cache_hits": 0,
+ "calls_per_request_mean": 12.732558139534884,
+ "stop_reasons": {
+  "50 documents graded": 84,
+  "model stopped": 2
+ },
+ "cost_usd": 0.533,
+ "new_prompt_tokens": 4517568,
+ "new_completion_tokens": 162562,
+ "runs": {
+  "3": "results\\runs\\E4-b3-gpt-6-luna-think_rag24-test.tsv",
+  "5": "results\\runs\\E4-b5-gpt-6-luna-think_rag24-test.tsv",
+  "10": "results\\runs\\E4-b10-gpt-6-luna-think_rag24-test.tsv",
+  "20": "results\\runs\\E4-b20-gpt-6-luna-think_rag24-test.tsv",
+  "30": "results\\runs\\E4-b30-gpt-6-luna-think_rag24-test.tsv",
+  "50": "results\\runs\\E4-b50-gpt-6-luna-think_rag24-test.tsv"
+ },
+ "git_commit": "2bdf3a0e9766d9bca0b5915606ee5e14931b22b6",
+ "git_dirty": false,
+ "run_at": "2026-12-24T02:19:28"
+}
