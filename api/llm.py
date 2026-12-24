@@ -93,7 +93,8 @@ MODELS = {
                                                  "OpenRouter, DeepSeek's own endpoint"},
     # Candidate hole-filling judges, open weights and neither of the two models the agent runs with (Aris,
     # 2026-12-24: the judge must be independent of both; it is chosen by its agreement with the official grades on
-    # the rag24-dev calibration sample). Each pinned to one endpoint without 4-bit weights; thinking off.
+    # the rag24-dev calibration sample). Each pinned to one endpoint without 4-bit weights; thinking off where the
+    # endpoint allows it (Mistral's and Tenstorrent's refuse: 'Reasoning is mandatory'), else low.
     'qwen4-35b-a3b': {'model': 'qwen/qwen4-35b-a3b', 'base_url': 'https://openrouter.ai/api/v1',
                       'api_key_env': 'OPENROUTER_API_KEY', 'provider': 'alibaba',
                       'version': 'qwen/qwen4-35b-a3b via alibaba',
@@ -105,18 +106,18 @@ MODELS = {
                         'api_key_env': 'OPENROUTER_API_KEY', 'provider': 'mistral/zdr',
                         'version': 'mistralai/mistral-5-flash via mistral/zdr',
                         'params': {'extra_body': {'provider': {'only': ['mistral/zdr'], 'allow_fallbacks': False},
-                                                  'reasoning': {'enabled': False}},
+                                                  'reasoning': {'effort': 'low'}},
                                    'temperature': None},   # Mistral's endpoint takes no temperature
-                        'price': (0.105, 0.30), 'account': 'openrouter',
-                        'description': "Mistral 5 Flash (open weights, preview), thinking off, default temperature, "
+                        'max_tokens': 4000, 'price': (0.105, 0.30), 'account': 'openrouter',
+                        'description': "Mistral 5 Flash (open weights, preview), thinking low (cannot be off), default temperature, "
                                        "Mistral's zero-retention endpoint"},
     'glm-5.3': {'model': 'z-ai/glm-5.3', 'base_url': 'https://openrouter.ai/api/v1',
                 'api_key_env': 'OPENROUTER_API_KEY', 'provider': 'tenstorrent/fp8',
                 'version': 'z-ai/glm-5.3 via tenstorrent/fp8',
                 'params': {'extra_body': {'provider': {'only': ['tenstorrent/fp8'], 'allow_fallbacks': False},
-                                          'reasoning': {'enabled': False}}},
-                'price': (0.40, 0.80), 'account': 'openrouter',
-                'description': 'GLM-5.3 (open weights), thinking off, temperature 0, Tenstorrent fp8 (the precision '
+                                          'reasoning': {'effort': 'low'}}},
+                'max_tokens': 4000, 'price': (0.40, 0.80), 'account': 'openrouter',
+                'description': 'GLM-5.3 (open weights), thinking low (cannot be off), temperature 0, Tenstorrent fp8 (the precision '
                                "of Z.AI's own endpoint)"},
 }
 TEMPERATURE = 0
