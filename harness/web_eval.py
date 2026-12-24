@@ -28,9 +28,13 @@ OUT = os.path.join(ROOT, 'results', 'analysis')
 V21 = os.environ.get('MSMARCO_V21', os.path.join(ROOT, '..', 'msmarco_data', 'v21'))
 VOLE_QRELS = os.path.join(V21, 'vole', 'combined.man86.qrels')
 JUDGMENTS = os.path.join(ROOT, 'results', 'judgments')
-# Hole-filling judges (api/judge.py), main first: DeepSeek V4.1 Flash (open weights; the main model since 2026-12-24,
-# Aris: the professor wants the results not to rest on a closed-source model), then GPT-6 Luna (the first judge).
-JUDGES = [('DeepSeek', 'rag24-test_holes_deepseek-v4.1-flash.tsv'), ('Luna', 'rag24-test_holes.tsv')]
+# Hole-filling judges (api/judge.py), main first. Aris, 2026-12-24: the judge must be open (the professor wants the
+# results not to rest on a closed-source model) and neither of the agent's two models (DeepSeek, Luna); of three
+# candidates calibrated on 300 rag24-dev pairs, Mistral 5 Flash (relevant agreement 0.883, mean grade 1.48 vs the
+# official 1.50, so not more lenient) is the main judge and GLM-5.3 (0.890, 1.56) the check; GPT-6 Luna (the first
+# judge, closed, also one of the agent's models) is kept for comparison.
+JUDGES = [('Mistral', 'rag24-test_holes_mistral-5-flash.tsv'), ('GLM', 'rag24-test_holes_glm-5.3.tsv'),
+          ('Luna', 'rag24-test_holes.tsv')]
 # Reference runs read from outside the repository (not systems of the thesis): the Vole paper's published run.
 EXTERNAL = {'rag24-test': {'Vole (paper)': os.path.join(V21, 'vole', 'vole.man86.run')}}
 # Runs that are not systems of the thesis are left out of the tables (the B1-lit check is reported apart).

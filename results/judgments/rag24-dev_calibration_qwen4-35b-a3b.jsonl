@@ -1,0 +1,300 @@
+{"topic": "2024-134629", "docid": "msmarco_v2.1_doc_03_27223211#7_64984426", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-224339", "docid": "msmarco_v2.1_doc_14_1515677046#1_3102870359", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-41796", "docid": "msmarco_v2.1_doc_16_2240445749#0_2479912020", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-32502", "docid": "msmarco_v2.1_doc_49_1594853735#12_3334792207", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-32502", "docid": "msmarco_v2.1_doc_14_1057963098#4_2194036263", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-141993", "docid": "msmarco_v2.1_doc_41_1689295250#5_2615027201", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-161461", "docid": "msmarco_v2.1_doc_08_133681736#9_254624209", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-41077", "docid": "msmarco_v2.1_doc_56_717563969#12_1460062530", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-127653", "docid": "msmarco_v2.1_doc_08_708118811#0_1276470185", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-224399", "docid": "msmarco_v2.1_doc_25_380680386#6_746468076", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-224399", "docid": "msmarco_v2.1_doc_08_1631747469#16_2940283713", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-109837", "docid": "msmarco_v2.1_doc_01_381491066#12_348383996", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-223345", "docid": "msmarco_v2.1_doc_10_360965551#14_679949531", "grade": 1, "valid": true, "answer": "1"}
+{"topic": "2024-219626", "docid": "msmarco_v2.1_doc_34_1533016536#3_3224723255", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-5675", "docid": "msmarco_v2.1_doc_02_1599447448#2_2710720161", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-190455", "docid": "msmarco_v2.1_doc_46_493427305#4_1041033942", "grade": 2, "valid": true, "answer": "**Step 1: Underlying Intent of the Search**\nThe user is looking for practical techniques or strategies to gather more information effectively, such as research methods, questioning strategies, or investigative approaches.\n\n**Step 2: Measure how well the content matches a likely intent (M)**\nThe passage discusses research tips including verifying information from multiple sources and being open to surprising answers. These are relevant techniques related to seeking information effectively, though the passage focuses more on research quality than specifically on \"seek"}
+{"topic": "2024-35596", "docid": "msmarco_v2.1_doc_44_649288420#9_1524546388", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-215094", "docid": "msmarco_v2.1_doc_57_1070782901#2_1886043626", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-146077", "docid": "msmarco_v2.1_doc_02_1297437305#0_2187630796", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-224399", "docid": "msmarco_v2.1_doc_03_1557061470#1_2610941826", "grade": 2, "valid": true, "answer": "## M: 2\n## T: 1\n## final score: 2"}
+{"topic": "2024-37470", "docid": "msmarco_v2.1_doc_20_1609820000#17_3532551005", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-216231", "docid": "msmarco_v2.1_doc_05_565285993#9_822583259", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-206384", "docid": "msmarco_v2.1_doc_02_1511342776#7_2538923011", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-137315", "docid": "msmarco_v2.1_doc_36_575146518#5_1152125933", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-224063", "docid": "msmarco_v2.1_doc_59_882951086#10_1982990976", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-173513", "docid": "msmarco_v2.1_doc_14_1187901534#5_2456822016", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-129062", "docid": "msmarco_v2.1_doc_33_607738015#3_1292965208", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-5957", "docid": "msmarco_v2.1_doc_26_317268792#5_647896567", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-214630", "docid": "msmarco_v2.1_doc_52_612979017#1_1163041984", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-37470", "docid": "msmarco_v2.1_doc_30_974892918#8_2130254460", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-225150", "docid": "msmarco_v2.1_doc_54_1274718123#14_2684198703", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-36338", "docid": "msmarco_v2.1_doc_20_1488324462#14_3253911236", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-173513", "docid": "msmarco_v2.1_doc_42_1004003112#3_2346559982", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-24226", "docid": "msmarco_v2.1_doc_30_872729065#4_1973859483", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-173795", "docid": "msmarco_v2.1_doc_36_1250317946#1_2580294140", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-37531", "docid": "msmarco_v2.1_doc_35_893579770#6_2120100618", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-173795", "docid": "msmarco_v2.1_doc_54_597101307#5_1382051522", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-22172", "docid": "msmarco_v2.1_doc_26_1013099724#3_1998143704", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-26688", "docid": "msmarco_v2.1_doc_06_1442958261#1_2025948509", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-190455", "docid": "msmarco_v2.1_doc_12_1383665533#17_2845577003", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-225456", "docid": "msmarco_v2.1_doc_54_1665702574#0_3667402364", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-40724", "docid": "msmarco_v2.1_doc_00_355526121#5_675738821", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-19562", "docid": "msmarco_v2.1_doc_19_904585038#4_1143844254", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-35596", "docid": "msmarco_v2.1_doc_28_400442806#3_846614205", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-37596", "docid": "msmarco_v2.1_doc_56_745657620#3_1531137351", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-217582", "docid": "msmarco_v2.1_doc_18_2311740086#5_2604658405", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-37173", "docid": "msmarco_v2.1_doc_33_1323064320#9_2817245716", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-90454", "docid": "msmarco_v2.1_doc_09_164276623#2_274480729", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-38379", "docid": "msmarco_v2.1_doc_22_873431876#9_1966214430", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-77099", "docid": "msmarco_v2.1_doc_57_1088044642#0_1927809446", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-34582", "docid": "msmarco_v2.1_doc_12_877441547#2_1686652786", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-147909", "docid": "msmarco_v2.1_doc_24_566089725#25_1204535026", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-36857", "docid": "msmarco_v2.1_doc_20_952159560#10_2123303798", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-17605", "docid": "msmarco_v2.1_doc_10_754233850#0_1402989259", "grade": 1, "valid": true, "answer": "1\n\n##final score: 1"}
+{"topic": "2024-41077", "docid": "msmarco_v2.1_doc_56_370113565#13_769533151", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-34521", "docid": "msmarco_v2.1_doc_33_302526634#7_684846828", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-225389", "docid": "msmarco_v2.1_doc_21_1156102589#5_2483909491", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-22900", "docid": "msmarco_v2.1_doc_45_1147299662#3_2293184084", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-43972", "docid": "msmarco_v2.1_doc_25_144564887#3_295965767", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-35596", "docid": "msmarco_v2.1_doc_27_531252412#9_1079890654", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-76908", "docid": "msmarco_v2.1_doc_25_968848281#3_1791366571", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-42781", "docid": "msmarco_v2.1_doc_29_203254420#6_562581067", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-225456", "docid": "msmarco_v2.1_doc_01_1229790177#1_1607405000", "grade": 1, "valid": true, "answer": "E: 1\nM: 1\nT: 2\nO: 1\n\n##final score: 1"}
+{"topic": "2024-38611", "docid": "msmarco_v2.1_doc_16_1531395902#8_1733224048", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-219824", "docid": "msmarco_v2.1_doc_20_1449387181#5_3175683024", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-225223", "docid": "msmarco_v2.1_doc_51_155836964#2_363466432", "grade": 2, "valid": true, "answer": "**Step 1: Consider the underlying intent of the search.**\nThe user wants to understand why free speech privileges should not be changed or restricted — seeking arguments, reasons, or justifications for preserving freedom of speech.\n\n**Step 2: Measure how well the content matches a likely intent (M).**\nThe passage discusses why freedom of speech is important and includes a quote from Justice Thurgood Marshall about government having no power to restrict expression. It also gives an example (gay marriage laws"}
+{"topic": "2024-149261", "docid": "msmarco_v2.1_doc_50_2337831620#15_3133553313", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-44754", "docid": "msmarco_v2.1_doc_04_185089848#2_496307713", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-42163", "docid": "msmarco_v2.1_doc_34_454153293#4_985009801", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-41465", "docid": "msmarco_v2.1_doc_45_1086019406#6_2149507347", "grade": 0, "valid": false, "answer": "The query asks how Hurston conveys her own cultural experiences. The passage discusses themes in \"How It Feels to Be Colored Me,\" focusing on race, identity, and stereotypes, including a scene where Hurston describes listening to jazz with animalistic/tribal language. While it touches on some aspects of her cultural expression (embracing Black identity, the jazz scene), it primarily focuses on literary analysis of race and stereotype rather than directly addressing how she conveys her personal cultural experiences.\n\n"}
+{"topic": "2024-36355", "docid": "msmarco_v2.1_doc_26_1551772144#11_2742583251", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-37173", "docid": "msmarco_v2.1_doc_00_741722321#1_1384529840", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-217582", "docid": "msmarco_v2.1_doc_45_654788598#1_1206663439", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-40831", "docid": "msmarco_v2.1_doc_31_1482789015#3_3018168405", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-38461", "docid": "msmarco_v2.1_doc_32_746761368#18_1393979957", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-147273", "docid": "msmarco_v2.1_doc_11_293099442#5_607706345", "grade": 2, "valid": true, "answer": "**Step 1: Consider the underlying intent of the search.**\nThe user is asking about what made the story of imperialism in Africa unique or different from other forms of imperialism.\n\n**Step 2: Measure how well the content matches a likely intent of the query (M).**\nThe passage discusses European imperialism and colonization in Africa, covering economic exploitation, labor conditions, nationalism, strategic control, and missionary activity. However, it does not specifically address what made Africa's experience *different* or"}
+{"topic": "2024-138052", "docid": "msmarco_v2.1_doc_39_569870906#4_1181827676", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-133137", "docid": "msmarco_v2.1_doc_33_780334264#11_1626046955", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-214483", "docid": "msmarco_v2.1_doc_23_126990573#5_291953285", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-126326", "docid": "msmarco_v2.1_doc_34_536352133#5_1170299809", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-66937", "docid": "msmarco_v2.1_doc_24_1641597857#14_3527797571", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-219385", "docid": "msmarco_v2.1_doc_57_622373663#4_908286903", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-225223", "docid": "msmarco_v2.1_doc_44_1724432169#0_3539065097", "grade": 2, "valid": true, "answer": "## M: 2\n## T: 2\n\n##final score: 2"}
+{"topic": "2024-7058", "docid": "msmarco_v2.1_doc_23_1628474026#1_3609787560", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-40724", "docid": "msmarco_v2.1_doc_50_436986319#7_885659960", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-25195", "docid": "msmarco_v2.1_doc_26_162812700#3_338875421", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-215094", "docid": "msmarco_v2.1_doc_58_1355065710#1_2079527261", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-217241", "docid": "msmarco_v2.1_doc_39_730497407#4_1456458692", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-22172", "docid": "msmarco_v2.1_doc_05_1211660921#11_2296223746", "grade": 1, "valid": true, "answer": "1\n\n##final score: 1"}
+{"topic": "2024-44065", "docid": "msmarco_v2.1_doc_22_1444442355#6_3120426421", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-29222", "docid": "msmarco_v2.1_doc_48_495020438#2_871255283", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-44001", "docid": "msmarco_v2.1_doc_28_225529522#3_476874257", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-109837", "docid": "msmarco_v2.1_doc_08_1101888780#0_1973285677", "grade": 1, "valid": true, "answer": "## M: 1\nThe passage is from Pew Research Center but discusses a specific report on college value, not the trustworthiness of Pew Research itself.\n\n## T: 2\nWhile the passage doesn't address trustworthiness directly, it demonstrates Pew's methodology (nationally representative samples, transparent survey descriptions), which indirectly reflects credibility.\n\n## O: 1\nThe passage is somewhat related to the topic as it originates from Pew Research Center and shows their research practices, but it"}
+{"topic": "2024-219626", "docid": "msmarco_v2.1_doc_44_488865952#1_1161187132", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-42464", "docid": "msmarco_v2.1_doc_18_1534227022#0_1728870045", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-213855", "docid": "msmarco_v2.1_doc_48_1302053942#1_2390979777", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-33359", "docid": "msmarco_v2.1_doc_44_539059909#2_1280142938", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-42645", "docid": "msmarco_v2.1_doc_44_942805838#2_1957460721", "grade": 2, "valid": true, "answer": "**Step 1: Underlying Intent of the Search**\nThe user is looking for information about how a \"special population handbook\" specifically helps with equity.\n\n**Step 2: Measure how well the content matches (M)**\nThe passage discusses a book titled \"Is Everyone Really Equal?\" which is about social justice education, intersectionality, and equity-related topics. However, it does not mention a \"special population handbook\" at all. The connection to the specific query is very weak —"}
+{"topic": "2024-221278", "docid": "msmarco_v2.1_doc_46_1003159920#1_2174046720", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-133137", "docid": "msmarco_v2.1_doc_01_1671899069#0_2453181954", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-141280", "docid": "msmarco_v2.1_doc_05_1277966720#1_2445096772", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-147273", "docid": "msmarco_v2.1_doc_23_414685383#3_921990158", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-214483", "docid": "msmarco_v2.1_doc_07_809913919#5_1426868411", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-36935", "docid": "msmarco_v2.1_doc_23_120272233#2_274608616", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-32796", "docid": "msmarco_v2.1_doc_06_1724659199#0_2569375294", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-224207", "docid": "msmarco_v2.1_doc_54_492686412#6_1141153984", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-133137", "docid": "msmarco_v2.1_doc_01_482107830#11_421389893", "grade": 1, "valid": true, "answer": "The query asks about \"bonding\" for students in Australia. The passage discusses student orientation in Australia, which is related to student social activities and community building, but does not specifically address the term or concept of \"bonding.\"\n\n## M: 1\n## T: 3\n## final score: 1"}
+{"topic": "2024-41576", "docid": "msmarco_v2.1_doc_33_524632266#6_1115218589", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-25195", "docid": "msmarco_v2.1_doc_49_518117888#15_1093746228", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-45494", "docid": "msmarco_v2.1_doc_14_846114360#0_1743121087", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-38428", "docid": "msmarco_v2.1_doc_30_885138819#5_2003800508", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-37470", "docid": "msmarco_v2.1_doc_03_437736487#4_807559564", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-173513", "docid": "msmarco_v2.1_doc_54_314588476#13_720115019", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-34583", "docid": "msmarco_v2.1_doc_14_1226755594#4_2513664005", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-5992", "docid": "msmarco_v2.1_doc_08_1371112517#6_2482294362", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-134964", "docid": "msmarco_v2.1_doc_56_1060277571#3_2165629773", "grade": 3, "valid": true, "answer": "## M: 3\n## T: 3\n## O\n\n##final score: 3"}
+{"topic": "2024-44329", "docid": "msmarco_v2.1_doc_16_2436664558#1_2696172455", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-3653", "docid": "msmarco_v2.1_doc_49_1272255898#3_2631614221", "grade": 1, "valid": true, "answer": "M: 1\nT: 3\nO: ##final score: 1"}
+{"topic": "2024-220307", "docid": "msmarco_v2.1_doc_14_752641218#1_1534673778", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-44005", "docid": "msmarco_v2.1_doc_08_1287796666#14_2324250703", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-141993", "docid": "msmarco_v2.1_doc_50_379894263#6_789546837", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-215090", "docid": "msmarco_v2.1_doc_37_445702132#1_940937754", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-215090", "docid": "msmarco_v2.1_doc_29_4982604#2_10152951", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-225456", "docid": "msmarco_v2.1_doc_18_892330014#4_1006312665", "grade": 1, "valid": true, "answer": "1"}
+{"topic": "2024-40996", "docid": "msmarco_v2.1_doc_35_335392063#2_844189474", "grade": 2, "valid": true, "answer": "**Step 1: Underlying Intent of the Search**\nThe query asks specifically about how **classical conditioning** (a learning process where associations are formed between stimuli) affects the experience of **losing a loved one**. The user likely wants to understand how grief responses can become conditioned—e.g., environmental triggers causing grief reactions, or how the brain associates certain cues with the lost person.\n\n**Step 2: Measure How Well the Content Matches (M)**\nThe passage discusses physical and"}
+{"topic": "2024-67021", "docid": "msmarco_v2.1_doc_38_302293986#7_672911596", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-138052", "docid": "msmarco_v2.1_doc_51_159325831#0_369804224", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-134629", "docid": "msmarco_v2.1_doc_42_1041329320#0_2422484612", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-17605", "docid": "msmarco_v2.1_doc_16_1894129182#7_2109103142", "grade": 1, "valid": true, "answer": "1"}
+{"topic": "2024-225531", "docid": "msmarco_v2.1_doc_06_1859600153#8_2837207101", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-32856", "docid": "msmarco_v2.1_doc_52_415373342#2_720765976", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-221429", "docid": "msmarco_v2.1_doc_42_1126630378#14_2549737747", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-113215", "docid": "msmarco_v2.1_doc_17_1996191422#20_2151980056", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-217496", "docid": "msmarco_v2.1_doc_24_461638078#3_1007460251", "grade": 3, "valid": true, "answer": "The passage directly addresses the query \"why do people get castrated\" by explaining multiple reasons for chemical castration, including medical necessity (prostate cancer), gender dysphoria, preserving singing voice, and dissatisfaction with sex lives. The content is dedicated to answering the query comprehensively.\n\n##final score: 3"}
+{"topic": "2024-22900", "docid": "msmarco_v2.1_doc_50_805561709#12_1518758057", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-147917", "docid": "msmarco_v2.1_doc_02_1096476377#9_1866074446", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-134964", "docid": "msmarco_v2.1_doc_56_393153233#6_810168175", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-221442", "docid": "msmarco_v2.1_doc_26_1673074118#5_2919245671", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-225531", "docid": "msmarco_v2.1_doc_33_707631074#1_1470314896", "grade": 1, "valid": true, "answer": "1"}
+{"topic": "2024-137667", "docid": "msmarco_v2.1_doc_18_2198108608#2_2478474423", "grade": 1, "valid": true, "answer": "The query asks about the implications of the rise in left-wing rule for Latin America. The passage discusses \"Socialism of the 21st century\" and its emergence in Latin America, including the wave of left-leaning movements, their goals (indigenous rights, labor rights, land reform, etc.), and their theoretical framework. It also mentions regional integration among Latin American nations under this model. While the passage is related to the topic of left-wing rule in Latin America, it focuses more on describing"}
+{"topic": "2024-66937", "docid": "msmarco_v2.1_doc_54_1638079934#6_3600162521", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-190455", "docid": "msmarco_v2.1_doc_27_785649745#11_1583845298", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-96485", "docid": "msmarco_v2.1_doc_34_326638363#3_702208249", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-41711", "docid": "msmarco_v2.1_doc_33_1166478576#6_2490802561", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-38461", "docid": "msmarco_v2.1_doc_14_1205220410#9_2476598993", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-225531", "docid": "msmarco_v2.1_doc_03_614422886#3_1060711849", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-42163", "docid": "msmarco_v2.1_doc_09_600591660#8_959140668", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-40831", "docid": "msmarco_v2.1_doc_28_659936389#7_1425291806", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-142084", "docid": "msmarco_v2.1_doc_30_1452537907#0_3080865542", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-160888", "docid": "msmarco_v2.1_doc_03_320787118#5_598341239", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-5675", "docid": "msmarco_v2.1_doc_07_397968330#5_679635515", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-40724", "docid": "msmarco_v2.1_doc_11_204715662#2_408990305", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-5675", "docid": "msmarco_v2.1_doc_27_638001772#9_1299875495", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-225223", "docid": "msmarco_v2.1_doc_32_255142575#14_470705016", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-215090", "docid": "msmarco_v2.1_doc_07_511556368#3_892838010", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-142084", "docid": "msmarco_v2.1_doc_07_1205230381#2_2170330912", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-19947", "docid": "msmarco_v2.1_doc_40_1186290620#0_2527797830", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-25195", "docid": "msmarco_v2.1_doc_01_711418161#14_729868975", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-7532", "docid": "msmarco_v2.1_doc_59_338056621#13_901813473", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-219896", "docid": "msmarco_v2.1_doc_32_536057571#2_1022535914", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-44544", "docid": "msmarco_v2.1_doc_14_1195175224#11_2466340850", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-38428", "docid": "msmarco_v2.1_doc_28_397005058#1_838951974", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-77099", "docid": "msmarco_v2.1_doc_53_143050259#10_236503758", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-225026", "docid": "msmarco_v2.1_doc_52_1210511455#10_2409369371", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-25195", "docid": "msmarco_v2.1_doc_50_1545532164#2_2311041884", "grade": 1, "valid": true, "answer": "## M: 2\nThe passage directly addresses the role of observation in quantum mechanics, stating that subatomic particles exist in contradictory states \"until they interact with or are observed by the outside world, at which time they 'collapse' into a single state.\" This is relevant to the query.\n\n## T: 1\nThe passage is from Quora and discusses Schrödinger's cat as a thought experiment rather than providing a rigorous scientific explanation. It touches on the observer effect but does so"}
+{"topic": "2024-34927", "docid": "msmarco_v2.1_doc_52_52381887#9_77395837", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-215090", "docid": "msmarco_v2.1_doc_31_1474829466#6_3007177836", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-36302", "docid": "msmarco_v2.1_doc_06_1555315216#5_2219355902", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-3824", "docid": "msmarco_v2.1_doc_13_248368565#11_582808552", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-217582", "docid": "msmarco_v2.1_doc_28_727381451#6_1560618160", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-134964", "docid": "msmarco_v2.1_doc_01_657953062#0_635593339", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-45494", "docid": "msmarco_v2.1_doc_13_858522760#4_1950941770", "grade": 0, "valid": true, "answer": "The query asks for examples of how local journalism impacts the community. The passage discusses ways to create positive community impact (attending meetings, mentoring, shopping local, voting) but does not mention local journalism at all.\n\n##final score: 0"}
+{"topic": "2024-66937", "docid": "msmarco_v2.1_doc_09_915262124#14_1555998661", "grade": 2, "valid": true, "answer": "Let me analyze this step by step.\n\n**Step 1: Understand the query intent**\nThe user wants to know how a counselor's attitudes, values, and beliefs might be shaped — specifically in the context of counseling professionals.\n\n**Step 2: Measure content match (M)**\nThe passage discusses beliefs, attitudes, and values in general terms, touching on cultural influences (American Dream, individualism vs. collectivism) and briefly mentions nursing practice with values like non-judgement"}
+{"topic": "2024-146077", "docid": "msmarco_v2.1_doc_01_598286126#7_534273498", "grade": 2, "valid": true, "answer": "**Step 1: Underlying Intent of the Search**\nThe user is looking for information about what issue Roe v. Wade addressed, specifically related to rights (likely women's/ga's rights).\n\n**Step 2: Measure how well the content matches (M)**\nThe passage directly discusses Roe v. Wade and explains that it addressed a woman's right to privacy regarding her decision to terminate a pregnancy, grounded in the Fourteenth Amendment. It provides substantial detail about the constitutional basis."}
+{"topic": "2024-219896", "docid": "msmarco_v2.1_doc_58_1304200359#5_1967446159", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-128311", "docid": "msmarco_v2.1_doc_08_860014943#3_1551426771", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-35485", "docid": "msmarco_v2.1_doc_24_459556333#2_1002639062", "grade": 1, "valid": true, "answer": "**M (Match):** The passage discusses watching too much news and negative effects of 24-hour news cycles, but does not specifically address CNN or how CNN lost credibility. It is only tangentially related to the broader topic of news media issues.\n\n**T (Trustworthiness):** The passage appears to be a general self-help/health article about relaxation, not a credible source on CNN's credibility.\n\n**O (Final Score):** ##final score: 1"}
+{"topic": "2024-214630", "docid": "msmarco_v2.1_doc_29_714828698#11_1653119739", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-42376", "docid": "msmarco_v2.1_doc_21_1228646982#1_2630511465", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-67021", "docid": "msmarco_v2.1_doc_36_612023520#5_1228972918", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-40868", "docid": "msmarco_v2.1_doc_46_788386242#4_1663921949", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-219626", "docid": "msmarco_v2.1_doc_16_1030973541#10_1253143056", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-40724", "docid": "msmarco_v2.1_doc_01_1917022477#6_2863276772", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-129062", "docid": "msmarco_v2.1_doc_28_672254014#6_1448205658", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-127653", "docid": "msmarco_v2.1_doc_02_484969573#0_851289550", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-225389", "docid": "msmarco_v2.1_doc_57_943929610#1_1596814653", "grade": 2, "valid": true, "answer": "**Step 1: Underlying Intent of the Search**\nThe user wants to understand why doctors won't write prescriptions for mental illness. The likely intent is to learn about which mental health professionals can and cannot prescribe medication, and the reasons behind prescribing restrictions (e.g., lack of medical training).\n\n**Step 2: Content Match (M)**\nThe passage discusses different types of mental health professionals — psychologists, psychiatrists, psychoanalysts — and explains that psychologists don't have medical training"}
+{"topic": "2024-37596", "docid": "msmarco_v2.1_doc_28_115670560#4_263340297", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-219896", "docid": "msmarco_v2.1_doc_00_1660690408#13_2904601897", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-43972", "docid": "msmarco_v2.1_doc_07_389856311#4_661184832", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-32817", "docid": "msmarco_v2.1_doc_51_1509734909#6_3046959786", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-40996", "docid": "msmarco_v2.1_doc_10_1513444511#13_2533799506", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-224339", "docid": "msmarco_v2.1_doc_42_621496653#17_1254107595", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-147273", "docid": "msmarco_v2.1_doc_20_1487599969#0_3252070220", "grade": 0, "valid": true, "answer": "##M: 0\n##T: 1\n##final score: 0"}
+{"topic": "2024-221429", "docid": "msmarco_v2.1_doc_17_74675446#9_80764561", "grade": 1, "valid": true, "answer": "1"}
+{"topic": "2024-129062", "docid": "msmarco_v2.1_doc_10_870528756#9_1557011966", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-41711", "docid": "msmarco_v2.1_doc_16_3164637982#11_3494682613", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-133137", "docid": "msmarco_v2.1_doc_11_592536134#6_1068506260", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-214333", "docid": "msmarco_v2.1_doc_13_401378124#0_964371288", "grade": 2, "valid": true, "answer": "M: 2\nT: 2\nO: ##final score: 2"}
+{"topic": "2024-25195", "docid": "msmarco_v2.1_doc_45_625291069#9_1129607273", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-32534", "docid": "msmarco_v2.1_doc_35_581026486#8_1494230529", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-217496", "docid": "msmarco_v2.1_doc_57_169058133#5_369391093", "grade": 0, "valid": false, "answer": "The query asks \"why do people get castrated\" — a broad question about reasons for castration. The passage discusses chemical castration in the context of sex offenders, explaining reasons like reducing recidivism and managing pedophilic interest. It partially addresses the query but focuses narrowly on one specific context (chemical castration for sex offenders) rather than providing a comprehensive answer to why people generally get castrated.\n\n## M: Moderate match — related but not fully answering the general query\n"}
+{"topic": "2024-90454", "docid": "msmarco_v2.1_doc_40_1236648400#10_2648113599", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-35506", "docid": "msmarco_v2.1_doc_01_729364688#9_752809647", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-34583", "docid": "msmarco_v2.1_doc_59_763896436#3_1740531985", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-217582", "docid": "msmarco_v2.1_doc_22_750228846#0_1727149911", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-36302", "docid": "msmarco_v2.1_doc_49_1051761636#14_2146100610", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-224339", "docid": "msmarco_v2.1_doc_56_1563177587#13_3186938570", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-41334", "docid": "msmarco_v2.1_doc_36_1161189083#0_2383165051", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-173513", "docid": "msmarco_v2.1_doc_24_435743784#11_964297266", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-34582", "docid": "msmarco_v2.1_doc_44_529306669#8_1256222027", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-219824", "docid": "msmarco_v2.1_doc_41_1958638947#0_3172273159", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-96485", "docid": "msmarco_v2.1_doc_56_314586212#5_681301493", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-146077", "docid": "msmarco_v2.1_doc_08_1597281106#4_2878683095", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-142084", "docid": "msmarco_v2.1_doc_56_1563067263#15_3186644472", "grade": 1, "valid": true, "answer": "## M: 1\nThe passage discusses racial stereotyping and its effects, but focuses on coping strategies rather than directly addressing what happens when stereotypes \"go too far.\"\n\n## T: 2\nThe content appears reasonably informative and relevant to the general topic of racial stereotypes.\n\n## O: 1\n\n##final score: 1"}
+{"topic": "2024-38611", "docid": "msmarco_v2.1_doc_16_1531395902#6_1733220359", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-28144", "docid": "msmarco_v2.1_doc_28_1695123500#11_3448266024", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-217582", "docid": "msmarco_v2.1_doc_54_1540360694#2_3315551953", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-38428", "docid": "msmarco_v2.1_doc_50_452786729#4_912663824", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-147909", "docid": "msmarco_v2.1_doc_42_948978821#4_2226463415", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-35506", "docid": "msmarco_v2.1_doc_12_1620266079#0_3230477730", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-129062", "docid": "msmarco_v2.1_doc_41_1191326915#11_2141320544", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-221364", "docid": "msmarco_v2.1_doc_50_1005168288#3_1734079205", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-133810", "docid": "msmarco_v2.1_doc_07_1285534721#13_2336914011", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-42781", "docid": "msmarco_v2.1_doc_30_727442441#11_1657845714", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-41563", "docid": "msmarco_v2.1_doc_17_741620128#4_806259389", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-213491", "docid": "msmarco_v2.1_doc_30_54612999#8_122655642", "grade": 2, "valid": true, "answer": "**Step 1: Underlying Intent of the Search**\nThe user wants to understand why activities involving water (e.g., swimming, bathing) may increase the risk of sexual abuse.\n\n**Step 2: Measure how well the content matches (M)**\nThe passage mentions \"going swimming\" as an activity that requires undressing and is used by perpetrators to groom victims. However, it does not specifically explain *why* water-related activities in general increase sexual abuse risk — it only briefly"}
+{"topic": "2024-219896", "docid": "msmarco_v2.1_doc_32_583378017#6_1117353140", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-214630", "docid": "msmarco_v2.1_doc_47_1303330856#16_2826726874", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-33359", "docid": "msmarco_v2.1_doc_51_1340963212#0_2750226107", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-131116", "docid": "msmarco_v2.1_doc_01_1985085617#7_2976788317", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-5957", "docid": "msmarco_v2.1_doc_52_1484699772#4_3016810526", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-42645", "docid": "msmarco_v2.1_doc_17_2568140959#12_2767848106", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-224063", "docid": "msmarco_v2.1_doc_50_1948629388#7_2765118714", "grade": 3, "valid": true, "answer": "**Step 1: Underlying Intent of the Search**\nThe user wants to understand the motivations or reasons why people read books that are poorly written.\n\n**Step 2: Measure how well the content matches (M)**\nThe passage discusses the purpose of *writing* a book, not the reasons for *reading* one, and does not address poorly written books at all. The match is essentially zero.\n\n**Step 3: Measure trustworthiness (T)**\nThe passage"}
+{"topic": "2024-146077", "docid": "msmarco_v2.1_doc_01_598286126#1_534264452", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-220794", "docid": "msmarco_v2.1_doc_01_1670848730#1_2451457881", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-219896", "docid": "msmarco_v2.1_doc_14_1388335892#14_2843715058", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-137667", "docid": "msmarco_v2.1_doc_27_1214242651#17_2444668317", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-38461", "docid": "msmarco_v2.1_doc_23_1057204744#8_2359794295", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-34582", "docid": "msmarco_v2.1_doc_05_1681946823#1_3231312039", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-6778", "docid": "msmarco_v2.1_doc_42_1005828699#0_2350085451", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-190455", "docid": "msmarco_v2.1_doc_46_347312192#14_732428201", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-129062", "docid": "msmarco_v2.1_doc_09_861069828#7_1455740706", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-142330", "docid": "msmarco_v2.1_doc_55_611791285#3_1386891207", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-215256", "docid": "msmarco_v2.1_doc_06_173751416#13_304554502", "grade": 2, "valid": true, "answer": "E: 2\nM: The passage mentions DeSoto's failed expedition and provides some reasons (measles and influenza attacked his men, they never found gold, he died near the Mississippi River), which partially addresses why DeSoto failed. However, much of the passage is about subsequent colonization efforts by French and Spanish, which is extraneous to the query.\nT: The passage appears to be from an educational source and seems reasonably trustworthy in its historical claims.\nO: The"}
+{"topic": "2024-146077", "docid": "msmarco_v2.1_doc_45_437028299#0_791068834", "grade": 2, "valid": true, "answer": "1. **Consider the underlying intent of the search:** The user wants to know what specific issue or legal question was addressed by the Supreme Court case *Roe v. Wade*.\n2. **Measure how well the content matches a likely intent of the query (M):** The passage explicitly discusses *Roe v. Wade* and details that the Court established a \"right of personal privacy\" regarding a woman's decision to terminate a pregnancy (abortion). It directly answers the query about the issue"}
+{"topic": "2024-111331", "docid": "msmarco_v2.1_doc_25_162210528#12_336547323", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-213491", "docid": "msmarco_v2.1_doc_19_418703550#1_452610055", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-214744", "docid": "msmarco_v2.1_doc_23_780523452#11_1723158847", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-41711", "docid": "msmarco_v2.1_doc_34_908683#13_2076321", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-32534", "docid": "msmarco_v2.1_doc_08_894077986#4_1614572459", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-221836", "docid": "msmarco_v2.1_doc_04_1413467373#3_2860319669", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-41477", "docid": "msmarco_v2.1_doc_36_226372998#1_477820050", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-73921", "docid": "msmarco_v2.1_doc_50_437768056#6_886672631", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-215094", "docid": "msmarco_v2.1_doc_03_1427745458#10_2348038463", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-41576", "docid": "msmarco_v2.1_doc_27_72372331#5_103064434", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-5992", "docid": "msmarco_v2.1_doc_09_497413420#3_759548838", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-217582", "docid": "msmarco_v2.1_doc_39_398180160#4_871822229", "grade": 2, "valid": true, "answer": "**Step 1: Underlying Intent of the Search**\nThe user wants to understand the reasons why people refrain from expressing their opinions.\n\n**Step 2: Measure how well the content matches (M)**\nThe passage discusses why people hide their *feelings* and mentions fear of rejection, exhaustion, and conflict avoidance. While closely related to the psychology of self-expression, \"opinions\" and \"feelings\" are distinct concepts. The passage does not directly address opinions specifically, making"}
+{"topic": "2024-173513", "docid": "msmarco_v2.1_doc_17_2664362838#8_2880807177", "grade": 1, "valid": true, "answer": "E: 2\nM: 1\nT: 3\nO: 1\n\n##final score: 1"}
+{"topic": "2024-206384", "docid": "msmarco_v2.1_doc_30_1759149017#4_3723586166", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-153070", "docid": "msmarco_v2.1_doc_39_933443509#7_1899425107", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-142125", "docid": "msmarco_v2.1_doc_43_1457621275#4_3067613203", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-214630", "docid": "msmarco_v2.1_doc_46_350185152#2_740043594", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-126326", "docid": "msmarco_v2.1_doc_35_350321835#12_887336573", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-111506", "docid": "msmarco_v2.1_doc_05_1323799370#5_2535837908", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-41334", "docid": "msmarco_v2.1_doc_58_1355187007#0_2079814659", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-41576", "docid": "msmarco_v2.1_doc_02_1110717963#7_1887397187", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-216231", "docid": "msmarco_v2.1_doc_16_950681859#11_1119498826", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-36131", "docid": "msmarco_v2.1_doc_57_599207764#7_854584676", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-6862", "docid": "msmarco_v2.1_doc_31_60348058#2_151595376", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-35834", "docid": "msmarco_v2.1_doc_47_1463422372#15_3126947505", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-41796", "docid": "msmarco_v2.1_doc_26_1007462575#6_1990439689", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-173513", "docid": "msmarco_v2.1_doc_33_442202064#5_965131447", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-220794", "docid": "msmarco_v2.1_doc_02_693140033#5_1212321118", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-79113", "docid": "msmarco_v2.1_doc_02_1582476233#3_2672485628", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-214630", "docid": "msmarco_v2.1_doc_39_1448018017#4_3049680598", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-42195", "docid": "msmarco_v2.1_doc_36_1162832839#19_2386017747", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-160253", "docid": "msmarco_v2.1_doc_01_574869258#11_498289861", "grade": 3, "valid": true, "answer": "##final score: 3"}
+{"topic": "2024-134815", "docid": "msmarco_v2.1_doc_35_22287945#3_43840776", "grade": 2, "valid": true, "answer": "**Step 1: Underlying Intent of the Search**\nThe user is looking for information about what centrists (people with centrist political views) believe regarding presidential powers.\n\n**Step 2: Measure how well the content matches a likely intent of the query (M)**\nThe passage discusses checks and balances in the U.S. government, including presidential powers, but does not mention centrists or centrist political beliefs at all. The match to the specific query intent is very low."}
+{"topic": "2024-142125", "docid": "msmarco_v2.1_doc_58_1215424389#26_1762382316", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-224207", "docid": "msmarco_v2.1_doc_47_702154233#9_1505387421", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-22172", "docid": "msmarco_v2.1_doc_51_908544125#11_1913148422", "grade": 1, "valid": true, "answer": "1"}
+{"topic": "2024-224013", "docid": "msmarco_v2.1_doc_31_1283298476#2_2620164663", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-7532", "docid": "msmarco_v2.1_doc_09_882174552#8_1492961754", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-22900", "docid": "msmarco_v2.1_doc_19_1441392940#6_2297144356", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-41711", "docid": "msmarco_v2.1_doc_19_2013350600#8_3299643404", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-32502", "docid": "msmarco_v2.1_doc_30_884943767#3_2003338634", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-216598", "docid": "msmarco_v2.1_doc_25_1363919996#7_2634583875", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-76908", "docid": "msmarco_v2.1_doc_22_1303717809#4_2855528748", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-41711", "docid": "msmarco_v2.1_doc_02_766542754#2_1335832756", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-223914", "docid": "msmarco_v2.1_doc_15_839432055#3_1675965973", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-32796", "docid": "msmarco_v2.1_doc_05_1768969729#1_3393796578", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-38379", "docid": "msmarco_v2.1_doc_39_797332173#2_1610374181", "grade": 2, "valid": true, "answer": "##final score: 2"}
+{"topic": "2024-214483", "docid": "msmarco_v2.1_doc_52_357659864#3_583048823", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-38461", "docid": "msmarco_v2.1_doc_06_1485874059#20_2097291476", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-214744", "docid": "msmarco_v2.1_doc_19_1333207061#1_2069437528", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-41796", "docid": "msmarco_v2.1_doc_19_1156469801#1_1658306185", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-43684", "docid": "msmarco_v2.1_doc_28_716038931#3_1531395407", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-190455", "docid": "msmarco_v2.1_doc_08_1574012704#3_2842413022", "grade": 0, "valid": true, "answer": "##final score: 0"}
+{"topic": "2024-22172", "docid": "msmarco_v2.1_doc_52_696654186#1_1339985814", "grade": 1, "valid": true, "answer": "##final score: 1"}
+{"topic": "2024-214333", "docid": "msmarco_v2.1_doc_12_446570218#7_800259506", "grade": 0, "valid": true, "answer": "##final score: 0"}
