@@ -91,6 +91,33 @@ MODELS = {
                                   'max_tokens': 8000, 'price': (0.15, 0.60), 'account': 'openrouter',
                                   'description': 'DeepSeek V4.1 Flash 1214 (open weights), thinking on, through '
                                                  "OpenRouter, DeepSeek's own endpoint"},
+    # Candidate hole-filling judges, open weights and neither of the two models the agent runs with (Aris,
+    # 2026-12-24: the judge must be independent of both; it is chosen by its agreement with the official grades on
+    # the rag24-dev calibration sample). Each pinned to one endpoint without 4-bit weights; thinking off.
+    'qwen4-35b-a3b': {'model': 'qwen/qwen4-35b-a3b', 'base_url': 'https://openrouter.ai/api/v1',
+                      'api_key_env': 'OPENROUTER_API_KEY', 'provider': 'alibaba',
+                      'version': 'qwen/qwen4-35b-a3b via alibaba',
+                      'params': {'extra_body': {'provider': {'only': ['alibaba'], 'allow_fallbacks': False},
+                                                'reasoning': {'enabled': False}}},
+                      'price': (0.06, 0.36), 'account': 'openrouter',
+                      'description': "Qwen4 35B-A3B (open weights), thinking off, temperature 0, Alibaba's endpoint"},
+    'mistral-5-flash': {'model': 'mistralai/mistral-5-flash', 'base_url': 'https://openrouter.ai/api/v1',
+                        'api_key_env': 'OPENROUTER_API_KEY', 'provider': 'mistral/zdr',
+                        'version': 'mistralai/mistral-5-flash via mistral/zdr',
+                        'params': {'extra_body': {'provider': {'only': ['mistral/zdr'], 'allow_fallbacks': False},
+                                                  'reasoning': {'enabled': False}},
+                                   'temperature': None},   # Mistral's endpoint takes no temperature
+                        'price': (0.105, 0.30), 'account': 'openrouter',
+                        'description': "Mistral 5 Flash (open weights, preview), thinking off, default temperature, "
+                                       "Mistral's zero-retention endpoint"},
+    'glm-5.3': {'model': 'z-ai/glm-5.3', 'base_url': 'https://openrouter.ai/api/v1',
+                'api_key_env': 'OPENROUTER_API_KEY', 'provider': 'tenstorrent/fp8',
+                'version': 'z-ai/glm-5.3 via tenstorrent/fp8',
+                'params': {'extra_body': {'provider': {'only': ['tenstorrent/fp8'], 'allow_fallbacks': False},
+                                          'reasoning': {'enabled': False}}},
+                'price': (0.40, 0.80), 'account': 'openrouter',
+                'description': 'GLM-5.3 (open weights), thinking off, temperature 0, Tenstorrent fp8 (the precision '
+                               "of Z.AI's own endpoint)"},
 }
 TEMPERATURE = 0
 SEED = 1
