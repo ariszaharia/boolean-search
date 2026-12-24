@@ -80,6 +80,17 @@ MODELS = {
                             'price': (0.15, 0.60), 'account': 'openrouter',
                             'description': 'DeepSeek V4.1 Flash 1214 (open weights), thinking off, temperature 0, '
                                            "through OpenRouter, DeepSeek's own endpoint"},
+    # The same with thinking on, next to gpt-6-luna-think (the web agent's final runs). The token cap counts the
+    # thinking, so it is raised well above the agent's answer length; DeepSeek ignores temperature when thinking.
+    'deepseek-v4.1-flash-think': {'model': 'deepseek/deepseek-v4.1-flash-1214', 'base_url': 'https://openrouter.ai/api/v1',
+                                  'api_key_env': 'OPENROUTER_API_KEY', 'provider': 'deepseek',
+                                  'version': 'deepseek/deepseek-v4.1-flash-1214 via deepseek', 'seed': False,
+                                  'params': {'extra_body': {'provider': {'only': ['deepseek'], 'allow_fallbacks': False},
+                                                            'reasoning': {'enabled': True}},
+                                             'temperature': None},
+                                  'max_tokens': 8000, 'price': (0.15, 0.60), 'account': 'openrouter',
+                                  'description': 'DeepSeek V4.1 Flash 1214 (open weights), thinking on, through '
+                                                 "OpenRouter, DeepSeek's own endpoint"},
 }
 TEMPERATURE = 0
 SEED = 1
