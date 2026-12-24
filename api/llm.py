@@ -132,6 +132,7 @@ DEFAULT_MAX_COST = 1.0
 SPEND_LIMITS = {'openai': {'development': 2.60, 'total': 4.90},   # development raised from 1.80 (2026-12-23, Aris: Luna agent dev test at budget 50), then 2.40 -> 2.60 (2026-12-24, Aris: holes of the DeepSeek dev test; the final rag24-test run counts too)
                 'openrouter': {'development': 1.00, 'total': 9.50}}
 RATE_LIMIT_WAITS = [30, 60, 120]   # seconds to wait after each 429 before giving up (a daily limit does not clear)
+EMPTY_RESPONSE_WAITS = [10, 30, 60]   # seconds to wait after an answer with no choices before asking again
 BUSY_WAITS = [30, 60, 120, 300, 600]   # seconds to wait after each 503 (the free tier's "high demand")
 THOUGHT = re.compile(r'<thought>.*?(</thought>|$)', re.DOTALL)
 
@@ -244,7 +245,17 @@ class LLM:
         if key in self.cache:
             self.cache_hits += 1
             return visible(self.cache[key])
-        r = self.call(messages)
+        for wait in EMPTY_RESPONSE_WAITS + [None]:
+            r = self.call(messages)
+            if r.choices:
+                break
+            # OpenRouter sometimes answers with no choices (an upstream error in the body, 2026-12-24 with Mistral 5
+            # Flash after 953 judge calls): wait and ask again; nothing was cached for this call.
+            if wait is None:
+                raise SystemExit(f'{self.config["model"]}: no answer after {len(EMPTY_RESPONSE_WAITS) + 1} tries '
+                                 f'({getattr(r, "error", None)}). The calls made so far are cached.')
+            print(f'  empty response ({getattr(r, "error", None)}); asking again in {wait} s', flush=True)
+            time.sleep(wait)
         answer = r.choices[0].message.content or ''
         self.calls += 1
         entry = {'key': key, 'model': self.config['model'], 'version': self.config['version'],
