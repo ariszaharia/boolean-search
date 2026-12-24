@@ -109,17 +109,28 @@ def prompt_sha256(prompt=AGENT_PROMPT):
     return hashlib.sha256(prompt.encode('utf-8')).hexdigest()
 
 
-def parse_action(answer):
-    """The JSON object in the model's answer (code fences and text around it ignored), or None."""
-    text = re.sub(r'```[a-zA-Z]*', '', answer)
-    start, end = text.find('{'), text.rfind('}')
-    if start < 0 or end <= start:
-        return None
+def first_object(answer):
+    """(the first JSON object in the model's answer, the answer cut right after it). Text before it (code fences,
+    prose) is ignored. Whatever follows it is dropped: with thinking on, DeepSeek sometimes went on after its action
+    and wrote made-up search results, grades and a stop (2026-12-24: 16% of its answers on rag24-test), which the
+    model then took for real on later calls. Only the cut answer is kept in the conversation. An answer with
+    nothing after its object is kept whole, as before. (None, answer) if there is no JSON object."""
+    start = answer.find('{')
+    if start < 0:
+        return None, answer
     try:
-        action = json.loads(text[start:end + 1])
+        action, length = json.JSONDecoder().raw_decode(answer, start)
     except json.JSONDecodeError:
-        return None
-    return action if isinstance(action, dict) else None
+        return None, answer
+    if not isinstance(action, dict):
+        return None, answer
+    rest = re.sub(r'```', '', answer[length:]).strip()
+    return action, (answer if not rest else answer[:length])
+
+
+def parse_action(answer):
+    """The first JSON object in the model's answer (code fences and text around it ignored), or None."""
+    return first_object(answer)[0]
 
 
 INVALID_JSON = 'Your answer was not one valid JSON object. Answer again with exactly one JSON object as described.'
@@ -159,8 +170,8 @@ class Session:
         """Handles one answer of the model: records its grades and carries out its action. Returns the Boolean query
         to run if the action is a search (the engine runs every session's searches of a step together), else None."""
         self.calls += 1
-        self.messages.append({'role': 'assistant', 'content': answer})
-        action = parse_action(answer)
+        action, kept = first_object(answer)
+        self.messages.append({'role': 'assistant', 'content': kept})
         self.steps.append({'answer': answer, 'action': action, 'observation': None})
         if action is None:
             self.observe(INVALID_JSON)
