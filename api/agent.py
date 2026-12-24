@@ -102,7 +102,12 @@ Answer every step with exactly one JSON object and nothing else:
 "judgments" grades every passage shown to you since your last answer (use {} when there are none). "more" shows the next results of that search; "read" shows a whole passage.
 Your goal is to find as many passages of grade 2 or 3 as you can: a question usually has dozens. After a search that found good passages, use "more" to see its next results; then search again with other wordings, other aspects of the question, or the words you saw in good passages. Stop only when several searches in a row, with different wordings, have found no new passage of grade 2 or 3."""
 
-AGENT_PROMPTS = {'scifact': AGENT_PROMPT, 'web': WEB_AGENT_PROMPT}
+# Development test (2026-12-24, Aris): the same web prompt, with a score 0-100 within the grade, so that the agent's
+# own ranking has fewer ties (the grade alone left, say, twenty grade-3 passages in discovery order).
+WEB_FINE_AGENT_PROMPT = WEB_AGENT_PROMPT.replace('Grades, for every passage you are shown:\n  3  the passage is dedicated to the question and contains the exact answer\n  2  the passage has some answer for the question, but it may be unclear or hidden among other information\n  1  the passage is related to the question but does not answer it\n  0  the passage has nothing to do with the question\n\nAnswer every step with exactly one JSON object and nothing else:\n  {"judgments": {"<doc id>": [<grade>, "<reason, at most 10 words>"], ...}, "action": "search", "query": "<Boolean query>"}', 'Grades and scores, for every passage you are shown: a grade from 0 to 3,\n  3  the passage is dedicated to the question and contains the exact answer\n  2  the passage has some answer for the question, but it may be unclear or hidden among other information\n  1  the passage is related to the question but does not answer it\n  0  the passage has nothing to do with the question\nand a score from 0 to 100 that orders the passages within a grade: how directly, completely and reliably the passage answers the question, where 100 is the best passage one could hope for. The passages with the highest grade, and within it the highest score, are the ones shown first to the person who asked, so use the whole range and give passages of different quality different scores.\n\nAnswer every step with exactly one JSON object and nothing else:\n  {"judgments": {"<doc id>": [<grade>, <score>, "<reason, at most 10 words>"], ...}, "action": "search", "query": "<Boolean query>"}')
+assert WEB_FINE_AGENT_PROMPT != WEB_AGENT_PROMPT
+
+AGENT_PROMPTS = {'scifact': AGENT_PROMPT, 'web': WEB_AGENT_PROMPT, 'web-fine': WEB_FINE_AGENT_PROMPT}
 
 
 def prompt_sha256(prompt=AGENT_PROMPT):
@@ -201,12 +206,17 @@ class Session:
             if doc in self.judged or doc not in self.shown:
                 continue
             grade, reason = (value[0], value[1] if len(value) > 1 else '') if isinstance(value, list) else (value, '')
+            score = None
+            if isinstance(value, list) and len(value) > 2 and isinstance(value[1], (int, float)):
+                score, reason = max(0.0, min(100.0, float(value[1]))), value[2]   # [grade, score, reason] (web-fine)
             try:
                 grade = max(0, min(3, int(grade)))
             except (TypeError, ValueError):
                 continue
             self.judged[doc] = {'grade': grade, 'reason': str(reason)[:200], 'order': len(self.judged),
                                 'call': self.calls}
+            if score is not None:
+                self.judged[doc]['score'] = score
         self.shown = []
 
     def show(self, number, documents):
@@ -268,8 +278,9 @@ def search_agent(requests, llm, max_calls, documents=None, prompt=AGENT_PROMPT, 
 
 
 def ranking(session, budget=None):
-    """The session's ranked documents: graded ones by grade, then by discovery order; with budget b, only the
+    """The session's ranked documents: graded ones by grade, then by score when the agent gave one (web-fine), then
+    by discovery order; with budget b, only the
     grades given within the first b calls (what a budget of b would have produced)."""
     judged = [(doc, j) for doc, j in session.judged.items() if budget is None or j['call'] <= budget]
-    judged.sort(key=lambda dj: (-dj[1]['grade'], dj[1]['order']))
+    judged.sort(key=lambda dj: (-dj[1]['grade'], -dj[1].get('score', 0), dj[1]['order']))
     return [(doc, j['grade']) for doc, j in judged]

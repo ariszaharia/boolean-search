@@ -101,11 +101,14 @@ def main():
     ap.add_argument('--max-cost', type=float, help='paid models: dollars this run may spend')
     ap.add_argument('--max-judged', type=int, default=MAX_JUDGED,
                     help=f'graded documents per request before the search stops (default {MAX_JUDGED}; Vole: 50)')
+    ap.add_argument('--prompt', choices=sorted(AGENT_PROMPTS), help='default: web for MS MARCO, scifact for SciFact')
+    ap.add_argument('--tag', help='appended to the model name in the file names (a variant of the agent)')
     args = ap.parse_args()
     if args.sample and args.split not in ('train', 'rag24-dev'):
         raise SystemExit('--sample is for development, on train (SciFact) or rag24-dev (MS MARCO) only.')
     web = web_collection(args.split)
-    prompt = AGENT_PROMPTS['web' if web else 'scifact']
+    prompt = AGENT_PROMPTS[args.prompt or ('web' if web else 'scifact')]
+    label = args.model + (f'-{args.tag}' if args.tag else '')   # in the file names
     if web:
         web.activate()
     budgets = sorted({int(b) for b in args.report.split(',') if int(b) <= args.budget} | {args.budget})
@@ -116,7 +119,7 @@ def main():
         queries = dev_sample(queries, args.sample, 'abc'.index(args.part) * args.sample)
     out_dir = os.path.join(RESULTS, 'dev' if args.sample else 'runs')
     os.makedirs(out_dir, exist_ok=True)
-    stem = f'E4-{args.model}_{args.split}'
+    stem = f'E4-{label}_{args.split}'
 
     llm = LLM(args.model, prompt_sha256(prompt), 1, args.max_cost, development=bool(args.sample),
               max_tokens=ANSWER_TOKENS)
@@ -128,11 +131,12 @@ def main():
     finally:
         print(llm.summary())
 
-    paths = write_runs(sessions, queries, budgets, out_dir, args.model, args.split)
+    paths = write_runs(sessions, queries, budgets, out_dir, label, args.split)
     write_sessions(os.path.join(out_dir, stem + '_sessions.jsonl'), sessions, queries)
     calls = [s.calls for s in sessions.values()]
     config = MODELS[args.model]
     meta = {'system': 'E4', 'split': args.split, 'n_queries': len(queries), 'sample': args.sample,
+            'prompt_name': args.prompt or ('web' if web else 'scifact'), 'tag': args.tag,
             'part': args.part if args.sample else None, 'sample_seed': SAMPLE_SEED if args.sample else None,
             **(web.corpus_fingerprint() if web else {'corpus': 'data/scifact.tsv', 'corpus_sha256': corpus_sha256()}),
             'queries_sha256': file_sha256(queries_path(args.split)),
