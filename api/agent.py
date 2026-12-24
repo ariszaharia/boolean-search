@@ -127,6 +127,15 @@ INVALID_ACTION = ('That action could not be carried out (unknown action, missing
                   'document). Answer with a valid action.')
 
 
+def doc_id(value):
+    """A document id as the model wrote it -> the bare id. The results show documents as "[doc 123]", and a model
+    may copy the label ("doc 123", "[doc 123]") instead of the id alone (DeepSeek did, 2026-12-24: in 3 sessions
+    every grade was dropped). Bare ids are unchanged, so earlier sessions replay the same."""
+    text = str(value).strip()
+    m = re.fullmatch(r'\[?\s*doc\s+(\S+?)\s*\]?', text, flags=re.IGNORECASE)
+    return m.group(1) if m else text
+
+
 class Session:
     """One request's search: the transcript, the searches, the graded documents and what the model must grade."""
 
@@ -165,8 +174,8 @@ class Session:
             self.searches.append({'query': query, 'docs': [], 'size': 0, 'error': None, 'next': 0})
         elif kind == 'more' and isinstance(action.get('search'), int) and 1 <= action['search'] <= len(self.searches):
             self.observe(self.show(action['search'], documents))
-        elif kind == 'read' and str(action.get('doc')) in documents:
-            self.observe(f'[doc {action["doc"]}] {documents[str(action["doc"])]}')
+        elif kind == 'read' and doc_id(action.get('doc')) in documents:
+            self.observe(f'[doc {doc_id(action["doc"])}] {documents[doc_id(action["doc"])]}')
         else:
             self.observe(INVALID_ACTION)
         if len(self.judged) >= self.max_judged and not self.done:
@@ -177,7 +186,7 @@ class Session:
         """The grades of the documents shown since the last answer (others are ignored)."""
         judgments = action.get('judgments') if isinstance(action.get('judgments'), dict) else {}
         for doc, value in judgments.items():
-            doc = str(doc)
+            doc = doc_id(doc)
             if doc in self.judged or doc not in self.shown:
                 continue
             grade, reason = (value[0], value[1] if len(value) > 1 else '') if isinstance(value, list) else (value, '')
