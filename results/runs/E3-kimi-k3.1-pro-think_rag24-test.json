@@ -1,0 +1,15 @@
+{
+ "system": "E3",
+ "split": "rag24-test",
+ "what": "E1 queries ranked by SSR (C = 42)",
+ "e1_plans": "results\\runs\\E1-kimi-k3.1-pro-think_rag24-test_plans.jsonl",
+ "n_queries": 86,
+ "k": 100,
+ "ranking": "ssr",
+ "corpus": "MS MARCO V2.1 segmented, title + segment (api/msmarco_v21.py)",
+ "corpus_sha256": "f9097725224930526a5ebd4c2e8a8652029ec51c21b4dffa791430c7634607ca",
+ "engine_binary": "cpp\\build\\boolean_cli.exe",
+ "git_commit": "7eb984603af7532ad94b668021578bca9d37efc8",
+ "git_dirty": false,
+ "run_at": "2026-12-27T15:01:56"
+}

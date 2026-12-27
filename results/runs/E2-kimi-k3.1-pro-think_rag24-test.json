@@ -1,0 +1,60 @@
+{
+ "system": "E2",
+ "split": "rag24-test",
+ "n_queries": 86,
+ "sample": null,
+ "sample_seed": null,
+ "k": 100,
+ "corpus": "MS MARCO V2.1 segmented, title + segment (api/msmarco_v21.py)",
+ "corpus_sha256": "f9097725224930526a5ebd4c2e8a8652029ec51c21b4dffa791430c7634607ca",
+ "queries_sha256": "116b85490dd9ea76544f4d4a217cd7e2fc40bc82a936bee89983a483488acfc0",
+ "model_alias": "kimi-k3.1-pro-think",
+ "model": "moonshotai/kimi-k3.1-pro",
+ "model_version": "moonshotai/kimi-k3.1-pro via kt/mxfp4",
+ "model_description": "Kimi K3.1 Pro (open weights), thinking on, through OpenRouter, kt endpoint (mxfp4)",
+ "request_settings": {
+  "max_tokens": 8000,
+  "extra_body": {
+   "provider": {
+    "only": [
+     "kt/mxfp4"
+    ],
+    "allow_fallbacks": false
+   },
+   "reasoning": {
+    "enabled": true
+   }
+  }
+ },
+ "max_retries": 2,
+ "prompt_kind": "web",
+ "prompt_sha256": "cb54c1b112e8cc2486228757e500a4386868b0231a54ee451c2ab67dc7de8120",
+ "system_prompt": "You turn a question that someone asked a web search engine into ONE Boolean query for an exact-match search engine over web passages (the title of a web page and a passage of its text, about 170 words).\n\nQuery language (prefix notation; every operator goes inside parentheses):\n  (^ A B ...)        AND: passages that contain all of A, B, ...\n  (+ A B ...)        OR: passages that contain at least one of A, B, ...\n  (- A B ...)        NOT: passages that match A but none of B, ...; it needs at least two operands, and the first one is what you want\n  \"climate change\"   an exact phrase, in double quotes\n  inflation          one exact word\nWords are matched exactly, ignoring case: there is no stemming and there are no synonyms, so write the variants you need with OR, for example (+ tax taxes taxation). Hyphens and other punctuation separate words, so \"covid 19\" matches COVID-19.\n\nHow to write a good query:\n  1. Use 2 or 3 concepts, never more than 3, joined with AND. A concept is a specific thing that a passage answering the question must mention: a person, place, organization, product, event, condition, substance, activity or measured quantity.\n  2. Never use a general word as a concept on its own, not even inside an OR: what, how, why, way, ways, reason, reasons, effect, effects, impact, benefits, advantages, important, difference, use, used, people, best, good, bad, thing.\n  3. Write each concept as one word, or as an established name of 2 or 3 words that a web page would use word for word (\"social security\", \"vietnam war\"), with OR of its variants: plural forms, spellings, abbreviations, synonyms. Words that can be written with or without a hyphen or space need both forms: (+ healthcare \"health care\"), (+ ebook \"e book\"). Never put wording copied from the question in quotes.\n  4. Write (- ...) only when the question explicitly rules something out of the results. Otherwise the query has no (- ...) at all.\nAnswer in exactly three lines and nothing else:\n  Concepts: the 2 or 3 concepts you chose, separated by ;\n  Exclude: what the question explicitly rules out of the results, or none\n  Query: the query, on one line (with (- ...) only if Exclude is not none)",
+ "example_claims": [
+  "2024-25032",
+  "2024-40831",
+  "2024-34582",
+  "2024-141453"
+ ],
+ "model_calls": 1,
+ "cache_hits": 86,
+ "cost_usd": 0.0048,
+ "new_prompt_tokens": 1050,
+ "new_completion_tokens": 571,
+ "k1": 1.2,
+ "b": 0.75,
+ "max_relax_rounds": 2,
+ "relax_message": "This query is valid but matched no documents. Write a broader query: fewer AND parts, more variants and synonyms, shorter phrases. Keep every exclusion (- ...) and every term the request requires. Answer again in the same three lines.",
+ "n_relaxed": 1,
+ "n_recovered": 1,
+ "n_rejected_rounds": 0,
+ "sizes_file": "results\\runs\\E2-kimi-k3.1-pro-think_rag24-test_sizes.tsv",
+ "failures_file": "results\\runs\\E2-kimi-k3.1-pro-think_rag24-test_failures.tsv",
+ "n_ran": 86,
+ "n_empty_set": 0,
+ "n_failed": 0,
+ "engine_binary": "cpp\\build\\boolean_cli.exe",
+ "git_commit": "7eb984603af7532ad94b668021578bca9d37efc8",
+ "git_dirty": false,
+ "run_at": "2026-12-27T14:58:05"
+}
