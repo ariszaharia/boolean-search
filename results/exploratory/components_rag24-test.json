@@ -1,0 +1,438 @@
+{
+ "split": "rag24-test",
+ "main_qrels": "holes filled, judge Mistral",
+ "models": {
+  "Kimi K3.1 Pro": {
+   "model": "kimi-k3.1-pro-think",
+   "search": {
+    "topics": 86,
+    "mean_calls": 14.593023255813954,
+    "mean_searches": 8.627906976744185,
+    "actions": {
+     "search": 0.5912350597609561,
+     "more": 0.23904382470119523,
+     "read": 0.15458167330677292,
+     "invalid answer": 0.013545816733067729,
+     "invalid action": 0.0007968127490039841,
+     "stop": 0.0007968127490039841
+    },
+    "failed_search_share": 0.006738544474393531,
+    "empty_search_share": 0.04206241519674356,
+    "few_matches_share": 0.07598371777476255,
+    "median_matches_nonempty": 63,
+    "mean_graded": 50.825581395348834,
+    "stop_reasons": {
+     "50 documents graded": 85,
+     "model stopped": 1
+    }
+   },
+   "sources": {
+    "graded": 4371,
+    "known_share": 0.583848089681995,
+    "known_relevant": 1198,
+    "mean_known_relevant_per_topic": 13.930232558139535,
+    "by_search": {
+     "first search": 0.2637729549248748,
+     "later searches": 0.7362270450751253
+    },
+    "by_page": {
+     "first page (results 1-5)": 0.5267111853088481,
+     "\"more\" (results 6+)": 0.4732888146911519
+    },
+    "topics_first_search_found_none": 25,
+    "topics_with_known_relevant": 80
+   },
+   "judge": {
+    "official": {
+     "pairs": 1530,
+     "exact_agreement": 0.44313725490196076,
+     "binary_agreement": 0.6928104575163399,
+     "cohen_kappa": 0.38529740116973854,
+     "precision": 0.7926988265971316,
+     "recall": 0.661588683351469,
+     "mean_grade_agent": 1.5830065359477123,
+     "mean_grade_qrels": 1.7745098039215685,
+     "confusion": {
+      "0": {
+       "0": 78,
+       "1": 71,
+       "2": 31,
+       "3": 7
+      },
+      "1": {
+       "0": 52,
+       "1": 251,
+       "2": 172,
+       "3": 101
+      },
+      "2": {
+       "0": 10,
+       "1": 121,
+       "2": 187,
+       "3": 137
+      },
+      "3": {
+       "0": 1,
+       "1": 27,
+       "2": 122,
+       "3": 162
+      }
+     }
+    },
+    "holes filled, judge Mistral": {
+     "pairs": 2552,
+     "exact_agreement": 0.4596394984326019,
+     "binary_agreement": 0.7264890282131662,
+     "cohen_kappa": 0.447579304630011,
+     "precision": 0.7332089552238806,
+     "recall": 0.656093489148581,
+     "mean_grade_agent": 1.3491379310344827,
+     "mean_grade_qrels": 1.5129310344827587,
+     "confusion": {
+      "0": {
+       "0": 239,
+       "1": 284,
+       "2": 60,
+       "3": 9
+      },
+      "1": {
+       "0": 69,
+       "1": 476,
+       "2": 238,
+       "3": 105
+      },
+      "2": {
+       "0": 15,
+       "1": 222,
+       "2": 280,
+       "3": 144
+      },
+      "3": {
+       "0": 2,
+       "1": 47,
+       "2": 184,
+       "3": 178
+      }
+     }
+    }
+   },
+   "ranking": {
+    "ndcg10": {
+     "grade, then discovery (the system)": 0.7075386697996104,
+     "discovery order (no grades)": 0.5133245622376794,
+     "qrels grades (oracle)": 0.8459748137901263
+    },
+    "judged10": {
+     "grade, then discovery (the system)": 1.0,
+     "discovery order (no grades)": 0.9825581395348837,
+     "qrels grades (oracle)": 1.0
+    },
+    "system_minus_discovery": {
+     "n": 86,
+     "mean_a": 0.7075386697996106,
+     "mean_b": 0.5133245622376794,
+     "mean_diff": 0.19421410756193094,
+     "ci_low": 0.1608163313846453,
+     "ci_high": 0.2280100754571237,
+     "p_value": 9.999000099990002e-05
+    },
+    "oracle_minus_system": {
+     "n": 86,
+     "mean_a": 0.8459748137901265,
+     "mean_b": 0.7075386697996106,
+     "mean_diff": 0.13843614399051596,
+     "ci_low": 0.12205013870333849,
+     "ci_high": 0.15572714273381963,
+     "p_value": 9.999000099990002e-05
+    }
+   }
+  },
+  "DeepSeek V4.1 Flash": {
+   "model": "deepseek-v4.1-flash-think",
+   "search": {
+    "topics": 86,
+    "mean_calls": 12.30232558139535,
+    "mean_searches": 9.546511627906977,
+    "actions": {
+     "search": 0.775992438563327,
+     "more": 0.19281663516068054,
+     "read": 0.027410207939508508,
+     "invalid answer": 0.003780718336483932
+    },
+    "failed_search_share": 0.024360535931790498,
+    "empty_search_share": 0.039950062421972535,
+    "few_matches_share": 0.033707865168539325,
+    "median_matches_nonempty": 301,
+    "mean_graded": 50.76744186046512,
+    "stop_reasons": {
+     "50 documents graded": 86
+    }
+   },
+   "sources": {
+    "graded": 4366,
+    "known_share": 0.5357306459001374,
+    "known_relevant": 1017,
+    "mean_known_relevant_per_topic": 11.825581395348838,
+    "by_search": {
+     "first search": 0.31170108161258603,
+     "later searches": 0.688298918387414
+    },
+    "by_page": {
+     "first page (results 1-5)": 0.5742379547689282,
+     "\"more\" (results 6+)": 0.4257620452310718
+    },
+    "topics_first_search_found_none": 25,
+    "topics_with_known_relevant": 81
+   },
+   "judge": {
+    "official": {
+     "pairs": 1365,
+     "exact_agreement": 0.4608058608058608,
+     "binary_agreement": 0.7003663003663003,
+     "cohen_kappa": 0.403168647071086,
+     "precision": 0.7712121212121212,
+     "recall": 0.6636245110821382,
+     "mean_grade_agent": 1.512087912087912,
+     "mean_grade_qrels": 1.7113553113553113,
+     "confusion": {
+      "0": {
+       "0": 71,
+       "1": 65,
+       "2": 29,
+       "3": 13
+      },
+      "1": {
+       "0": 60,
+       "1": 251,
+       "2": 139,
+       "3": 77
+      },
+      "2": {
+       "0": 10,
+       "1": 124,
+       "2": 180,
+       "3": 129
+      },
+      "3": {
+       "0": 1,
+       "1": 16,
+       "2": 73,
+       "3": 127
+      }
+     }
+    },
+    "holes filled, judge Mistral": {
+     "pairs": 2339,
+     "exact_agreement": 0.5010688328345447,
+     "binary_agreement": 0.7456177853783669,
+     "cohen_kappa": 0.4775162344061664,
+     "precision": 0.7259100642398287,
+     "recall": 0.6666666666666666,
+     "mean_grade_agent": 1.2796066695168875,
+     "mean_grade_qrels": 1.4446344591705857,
+     "confusion": {
+      "0": {
+       "0": 260,
+       "1": 239,
+       "2": 48,
+       "3": 14
+      },
+      "1": {
+       "0": 82,
+       "1": 485,
+       "2": 196,
+       "3": 81
+      },
+      "2": {
+       "0": 12,
+       "1": 217,
+       "2": 284,
+       "3": 140
+      },
+      "3": {
+       "0": 1,
+       "1": 26,
+       "2": 111,
+       "3": 143
+      }
+     }
+    }
+   },
+   "ranking": {
+    "ndcg10": {
+     "grade, then discovery (the system)": 0.6724185005731851,
+     "discovery order (no grades)": 0.47494986897076075,
+     "qrels grades (oracle)": 0.8238672270175267
+    },
+    "judged10": {
+     "grade, then discovery (the system)": 1.0,
+     "discovery order (no grades)": 0.9941860465116279,
+     "qrels grades (oracle)": 1.0
+    },
+    "system_minus_discovery": {
+     "n": 86,
+     "mean_a": 0.6724185005731851,
+     "mean_b": 0.47494986897076075,
+     "mean_diff": 0.19746863160242434,
+     "ci_low": 0.16457377331248915,
+     "ci_high": 0.23236254982879795,
+     "p_value": 9.999000099990002e-05
+    },
+    "oracle_minus_system": {
+     "n": 86,
+     "mean_a": 0.8238672270175267,
+     "mean_b": 0.6724185005731851,
+     "mean_diff": 0.15144872644434154,
+     "ci_low": 0.133955128490896,
+     "ci_high": 0.16920934475464927,
+     "p_value": 9.999000099990002e-05
+    }
+   }
+  },
+  "GPT-6 Luna": {
+   "model": "gpt-6-luna-think",
+   "search": {
+    "topics": 86,
+    "mean_calls": 12.732558139534884,
+    "mean_searches": 9.337209302325581,
+    "actions": {
+     "search": 0.7342465753424657,
+     "more": 0.21643835616438356,
+     "read": 0.0410958904109589,
+     "invalid answer": 0.006392694063926941,
+     "stop": 0.0018264840182648401
+    },
+    "failed_search_share": 0.0049813200498132005,
+    "empty_search_share": 0.04380475594493116,
+    "few_matches_share": 0.06633291614518148,
+    "median_matches_nonempty": 155,
+    "mean_graded": 50.47674418604651,
+    "stop_reasons": {
+     "50 documents graded": 84,
+     "model stopped": 2
+    }
+   },
+   "sources": {
+    "graded": 4341,
+    "known_share": 0.5526376410965216,
+    "known_relevant": 1047,
+    "mean_known_relevant_per_topic": 12.174418604651162,
+    "by_search": {
+     "first search": 0.27507163323782235,
+     "later searches": 0.7249283667621776
+    },
+    "by_page": {
+     "first page (results 1-5)": 0.5807067812798472,
+     "\"more\" (results 6+)": 0.4192932187201528
+    },
+    "topics_first_search_found_none": 31,
+    "topics_with_known_relevant": 81
+   },
+   "judge": {
+    "official": {
+     "pairs": 1342,
+     "exact_agreement": 0.4232488822652757,
+     "binary_agreement": 0.6847988077496274,
+     "cohen_kappa": 0.36205404603555275,
+     "precision": 0.7580419580419581,
+     "recall": 0.6843434343434344,
+     "mean_grade_agent": 1.6050670640834575,
+     "mean_grade_qrels": 1.7652757078986587,
+     "confusion": {
+      "0": {
+       "0": 75,
+       "1": 56,
+       "2": 34,
+       "3": 7
+      },
+      "1": {
+       "0": 60,
+       "1": 186,
+       "2": 130,
+       "3": 79
+      },
+      "2": {
+       "0": 6,
+       "1": 130,
+       "2": 163,
+       "3": 147
+      },
+      "3": {
+       "0": 1,
+       "1": 36,
+       "2": 88,
+       "3": 144
+      }
+     }
+    },
+    "holes filled, judge Mistral": {
+     "pairs": 2399,
+     "exact_agreement": 0.47311379741558984,
+     "binary_agreement": 0.728220091704877,
+     "cohen_kappa": 0.44869779514082236,
+     "precision": 0.6850984067478912,
+     "recall": 0.6981852913085005,
+     "mean_grade_agent": 1.3705710712797,
+     "mean_grade_qrels": 1.4418507711546478,
+     "confusion": {
+      "0": {
+       "0": 286,
+       "1": 208,
+       "2": 45,
+       "3": 9
+      },
+      "1": {
+       "0": 93,
+       "1": 429,
+       "2": 179,
+       "3": 83
+      },
+      "2": {
+       "0": 10,
+       "1": 260,
+       "2": 268,
+       "3": 159
+      },
+      "3": {
+       "0": 1,
+       "1": 65,
+       "2": 152,
+       "3": 152
+      }
+     }
+    }
+   },
+   "ranking": {
+    "ndcg10": {
+     "grade, then discovery (the system)": 0.6695502407681088,
+     "discovery order (no grades)": 0.4557069428530338,
+     "qrels grades (oracle)": 0.8241022141227068
+    },
+    "judged10": {
+     "grade, then discovery (the system)": 1.0,
+     "discovery order (no grades)": 0.9883720930232558,
+     "qrels grades (oracle)": 1.0
+    },
+    "system_minus_discovery": {
+     "n": 86,
+     "mean_a": 0.6695502407681088,
+     "mean_b": 0.45570694285303387,
+     "mean_diff": 0.21384329791507503,
+     "ci_low": 0.179711119387916,
+     "ci_high": 0.24784031396277525,
+     "p_value": 9.999000099990002e-05
+    },
+    "oracle_minus_system": {
+     "n": 86,
+     "mean_a": 0.8241022141227069,
+     "mean_b": 0.6695502407681088,
+     "mean_diff": 0.15455197335459794,
+     "ci_low": 0.13593760736089833,
+     "ci_high": 0.17385184996653902,
+     "p_value": 9.999000099990002e-05
+    }
+   }
+  }
+ },
+ "topics": 86
+}
